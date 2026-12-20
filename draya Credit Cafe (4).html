@@ -1,0 +1,1977 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>draya — Credit Cafe</title>
+    <meta name="description" content="Check credit">
+    <meta property="og:title" content="draya — Credit Cafe">
+    <meta property="og:description" content="Check credit">
+    <meta property="og:type" content="website">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Core Design Tokens */
+        :root {
+            --bg-top: #FFFDF9;
+            --bg-bottom: #FFF2F6;
+            --card-bg: #FFFFFF;
+            --btn-primary: #f7a9c4;
+            --accent-color: #FF9EB8;
+            --border-color: #FFE0EA;
+            --text-main: #7A5649;
+            --text-muted: #A88679;
+            --frame-x: 0px;
+            --frame-y: 0px;
+            --frame-scale: 1;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+        html { font-size: 14px; scroll-behavior: smooth; }
+        body {
+            background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-top) 200px, var(--bg-bottom) 460px, var(--bg-bottom) 100%);
+            font-family: 'Prompt', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text-main);
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+            min-height: 100vh;
+            margin: 0;
+            padding-bottom: 44px;
+        }
+        .font-quicksand { font-family: 'Quicksand', 'Prompt', sans-serif; }
+
+        /* Strictly hide ALL native file inputs */
+        input[type="file"], .adm-file-input, .p-qr-file {
+            display: none !important;
+            position: absolute !important;
+            width: 0 !important;
+            height: 0 !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+
+        .hidden { display: none !important; }
+
+        /* Floating Particles Layer (z-index: 30, non-blocking) */
+        #floatingParticlesLayer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none !important;
+            z-index: 30;
+            overflow: hidden;
+        }
+        @keyframes floatDownSway {
+            0% { transform: translateY(-12vh) translateX(0px) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.9; }
+            50% { transform: translateY(48vh) translateX(18px) rotate(14deg); }
+            90% { opacity: 0.9; }
+            100% { transform: translateY(112vh) translateX(-14px) rotate(-14deg); opacity: 0; }
+        }
+        .floating-particle-item {
+            position: fixed;
+            top: -80px;
+            pointer-events: none !important;
+            z-index: 30;
+            animation: floatDownSway linear infinite;
+            will-change: transform, opacity;
+        }
+
+        /* Always-clickable Admin Gear Button */
+        #openAdminBtn {
+            position: fixed;
+            top: 14px;
+            right: 14px;
+            z-index: 9000;
+            width: 40px;
+            height: 40px;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+        }
+        #openAdminBtn svg { pointer-events: none; }
+
+        /* 3D Awning */
+        .awning-wrap {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 20;
+            pointer-events: none;
+            filter: drop-shadow(0 6px 8px rgba(215, 145, 168, 0.22));
+        }
+
+        .table-horizon-3d {
+            background: var(--bg-top);
+            border-bottom: 2.5px solid var(--border-color);
+            box-shadow: 0 6px 14px -4px rgba(235, 165, 187, 0.22);
+        }
+
+        /* 3D Claymorphism Cards */
+        .kawaii-card-3d {
+            background: linear-gradient(180deg, var(--card-bg) 0%, #FFFDFE 100%);
+            border: 1.5px solid var(--border-color);
+            border-bottom: 4px solid var(--border-color);
+            box-shadow: inset 0 2px 0 rgba(255,255,255,0.95), 0 10px 22px -6px rgba(217,130,155,0.20), 0 3px 8px -2px rgba(122,86,73,0.04);
+        }
+
+        /* Admin Studio Fallback Card Styles */
+        .admin-section-card {
+            background: #FFFFFF;
+            border: 1.5px solid #FFE0EA;
+            border-radius: 14px;
+            padding: 12px;
+            margin-bottom: 10px;
+            box-shadow: 0 3px 10px -4px rgba(217,130,155,0.16);
+        }
+        .admin-card-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+        .admin-card-title { font-weight: 700; font-size: 12px; color: var(--text-main); }
+        .admin-btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
+        .admin-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .admin-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+
+        /* Status Badges */
+        .status-badge {
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            background: #FFF5F8;
+            border: 1px solid #FFE0EA;
+            color: #A88679;
+            white-space: nowrap;
+        }
+        .status-badge.ok { background: #F0FFF6; border-color: #B8E6CB; color: #2F855A; }
+        .status-badge.err { background: #FFF2F2; border-color: #F5C2C2; color: #C53030; }
+
+        /* Embossed Title & Avatar */
+        .text-3d-emboss { text-shadow: 0 2px 0 #FFFFFF, 0 4px 10px rgba(217,130,155,0.28); }
+        .avatar-medallion-3d {
+            background: linear-gradient(180deg, #FFFFFF 0%, #FFF4F8 100%);
+            border: 3px solid #FFFFFF;
+            box-shadow: 0 8px 18px -4px rgba(217,130,155,0.36), 0 3px 0 var(--border-color), inset 0 2px 6px rgba(255,180,200,0.25);
+        }
+        #profileWrapper { position: relative; display: flex; align-items: center; justify-content: center; margin: 0 auto; }
+        #avatarMedallion { position: relative; z-index: 2; border-radius: 50%; overflow: hidden; flex-shrink: 0; }
+        #customFrameOverlayImg {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(calc(-50% + var(--frame-x, 0px)), calc(-50% + var(--frame-y, 0px))) scale(var(--frame-scale, 1));
+            pointer-events: none;
+            z-index: 5;
+            object-fit: contain;
+        }
+
+        /* Debossed Inputs */
+        .input-debossed-3d {
+            width: 100%;
+            background: #FFF9FB;
+            border: 1.5px solid var(--border-color);
+            border-radius: 10px;
+            padding: 7px 10px;
+            font-size: 12px;
+            font-family: inherit;
+            box-shadow: inset 0 2px 5px rgba(217,130,155,0.12);
+            color: var(--text-main);
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .input-debossed-3d:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: inset 0 2px 4px rgba(217,130,155,0.1), 0 0 0 3px rgba(255,158,184,0.22);
+        }
+
+        /* Styled Range Sliders */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 9999px;
+            background: #FFE4EC;
+            outline: none;
+            accent-color: #f7a9c4;
+            margin: 6px 0 4px;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #f7a9c4;
+            border: 2px solid #FFFFFF;
+            box-shadow: 0 2px 6px rgba(217,130,155,0.45);
+            cursor: pointer;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #f7a9c4;
+            border: 2px solid #FFFFFF;
+            box-shadow: 0 2px 6px rgba(217,130,155,0.45);
+            cursor: pointer;
+        }
+
+        /* Stable 3D Tactile Buttons */
+        button, a, label.btn-3d-soft, label.btn-3d-pink, label.btn-3d-blue {
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .btn-3d-pink {
+            display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+            background: var(--btn-primary, #f7a9c4);
+            color: #FFFFFF;
+            border: 1.5px solid var(--btn-primary, #f7a9c4);
+            border-bottom: 4px solid #df86a6;
+            border-radius: 10px;
+            padding: 6px 12px;
+            font-weight: 700;
+            font-size: 11px;
+            box-shadow: inset 0 2px 1px rgba(255,255,255,0.55), 0 6px 12px -3px rgba(223,134,166,0.35);
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+            cursor: pointer;
+        }
+        .btn-3d-pink:active { transform: translateY(2px); box-shadow: inset 0 1px 1px rgba(255,255,255,0.4), 0 2px 6px -2px rgba(223,134,166,0.25); }
+
+        .btn-3d-blue {
+            display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+            background: #8CC8F5;
+            color: #FFFFFF;
+            border: 1.5px solid #8CC8F5;
+            border-bottom: 4px solid #6BAEE2;
+            border-radius: 10px;
+            padding: 6px 12px;
+            font-weight: 700;
+            font-size: 11px;
+            box-shadow: inset 0 2px 1px rgba(255,255,255,0.55), 0 6px 12px -3px rgba(107,174,226,0.35);
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+            cursor: pointer;
+        }
+        .btn-3d-blue:active { transform: translateY(2px); box-shadow: inset 0 1px 1px rgba(255,255,255,0.4), 0 2px 6px -2px rgba(107,174,226,0.25); }
+
+        .btn-3d-soft {
+            display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+            background: linear-gradient(180deg, #FFFFFF 0%, #FFF3F7 100%);
+            color: var(--text-main);
+            border: 1.5px solid var(--border-color);
+            border-bottom: 3px solid var(--border-color);
+            border-radius: 10px;
+            padding: 6px 11px;
+            font-weight: 600;
+            font-size: 11px;
+            box-shadow: inset 0 2px 0 rgba(255,255,255,0.9), 0 4px 8px -3px rgba(217,130,155,0.2);
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+            cursor: pointer;
+        }
+        .btn-3d-soft:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 1px 4px -2px rgba(217,130,155,0.18); }
+
+        /* Full-Pill Segmented Payment Switcher */
+        .pay-pill-track {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px;
+            border-radius: 9999px;
+            background: #FFF6F9;
+            border: 1.5px solid #F7DCE5;
+            box-shadow: inset 0 2px 4px rgba(217,130,155,0.12);
+        }
+        .pay-pill-btn {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #C9A9B3;
+            background: transparent;
+            border: 1.5px solid transparent;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+        .pay-pill-btn.active {
+            background: #FFFFFF;
+            color: var(--text-main);
+            border-color: #E7D4DB;
+            box-shadow: 0 3px 8px -2px rgba(122,86,73,0.14), inset 0 -2px 0 #EFE1E6;
+        }
+
+        /* Music Player 5:2 */
+        .carousel-frame-52 {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 5 / 2;
+            border-radius: 18px;
+            overflow: hidden;
+            background: linear-gradient(180deg, #FFF7FA 0%, #FFEBF2 100%);
+            border: 2.5px solid var(--border-color);
+            box-shadow: inset 0 0 0 3px #FFFFFF, 0 6px 14px -4px rgba(217,130,155,0.25);
+        }
+        @keyframes noteRise {
+            0% { transform: translateY(0) scale(0.8); opacity: 0; }
+            20% { opacity: 1; }
+            100% { transform: translateY(-42px) translateX(8px) scale(1.15); opacity: 0; }
+        }
+        .music-note-float { display: none; position: absolute; font-size: 16px; color: var(--btn-primary); pointer-events: none; z-index: 15; animation: noteRise 2.2s ease-out infinite; }
+        .is-playing .music-note-float { display: block; }
+
+        /* Modal Backdrop Safety */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(82, 56, 46, 0.55);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+        }
+        .modal-backdrop.hidden {
+            display: none !important;
+            pointer-events: none !important;
+        }
+        .admin-modal-box {
+            width: 100%;
+            max-width: 420px;
+            max-height: 90vh;
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: #FFFDF9;
+        }
+        .admin-tabs-bar {
+            display: flex;
+            gap: 6px;
+            padding: 8px;
+            border-bottom: 1px solid #FFF0F5;
+            background: #FFF9FB;
+            overflow-x: auto;
+            flex-shrink: 0;
+        }
+        .admin-scroll-body { padding: 12px; overflow-y: auto; flex: 1; font-size: 11.5px; }
+        .admin-modal-footer { padding: 12px; border-top: 1px solid #FFE4EC; background: #FFFFFF; flex-shrink: 0; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body>
+
+    <!-- Floating Particles Layer -->
+    <div id="floatingParticlesLayer"></div>
+
+    <!-- Admin Studio Gear Button -->
+    <button type="button" id="openAdminBtn" aria-label="Admin Studio" onclick="window.openAdminLogin()" class="btn-3d-soft">
+        <svg style="width:20px;height:20px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+    </button>
+
+    <!-- Pastel Striped Awning -->
+    <div class="awning-wrap">
+        <svg viewBox="0 0 900 58" style="width:100%;height:42px;display:block;" preserveAspectRatio="none">
+            <path d="M0,0 H100 V30 A50,28 0 0,1 0,30 Z" fill="#FFF6CC"/>
+            <path d="M100,0 H200 V30 A50,28 0 0,1 100,30 Z" fill="#DDF0FF"/>
+            <path d="M200,0 H300 V30 A50,28 0 0,1 200,30 Z" fill="#FFE0EA"/>
+            <path d="M300,0 H400 V30 A50,28 0 0,1 300,30 Z" fill="#FFF6CC"/>
+            <path d="M400,0 H500 V30 A50,28 0 0,1 400,30 Z" fill="#DDF0FF"/>
+            <path d="M500,0 H600 V30 A50,28 0 0,1 500,30 Z" fill="#FFE0EA"/>
+            <path d="M600,0 H700 V30 A50,28 0 0,1 600,30 Z" fill="#FFF6CC"/>
+            <path d="M700,0 H800 V30 A50,28 0 0,1 700,30 Z" fill="#DDF0FF"/>
+            <path d="M800,0 H900 V30 A50,28 0 0,1 800,30 Z" fill="#FFE0EA"/>
+            <rect x="0" y="0" width="900" height="8" fill="rgba(255,255,255,0.45)"/>
+        </svg>
+    </div>
+
+    <!-- Header Banner -->
+    <header class="w-full pt-10 relative z-10 table-horizon-3d overflow-hidden">
+        <img id="customBannerImg" src="" alt="Header Banner" class="hidden w-full block" style="height:150px;object-fit:cover;">
+        <div id="defaultHeaderSvgWrap" style="max-width:410px;margin:0 auto;padding:0 8px;">
+            <svg viewBox="0 0 420 148" style="width:100%;height:auto;display:block;" aria-label="Pastel Dessert Cafe">
+                <path d="M52,32 C52,26 44,24 44,30 C44,34 52,40 52,40 C52,40 60,34 60,30 C60,24 52,26 52,32 Z" fill="#FFE0EA"/>
+                <path d="M358,28 C358,23 351,21 351,26 C351,30 358,35 358,35 C358,35 365,30 365,26 C365,21 358,23 358,28 Z" fill="#FFE0EA"/>
+                <circle cx="152" cy="30" r="3" fill="#FFF6CC"/>
+                <circle cx="290" cy="24" r="3.5" fill="#DDF0FF"/>
+                <g transform="translate(28, 62)">
+                    <rect x="6" y="54" width="66" height="22" rx="11" fill="#DDF0FF" stroke="#B8DCF5" stroke-width="1.5"/>
+                    <rect x="10" y="62" width="58" height="6" rx="3" fill="#FFFFFF"/>
+                    <rect x="4" y="34" width="70" height="22" rx="11" fill="#FFE0EA" stroke="#F5C0D2" stroke-width="1.5"/>
+                    <rect x="8" y="42" width="62" height="6" rx="3" fill="#FFFFFF"/>
+                    <ellipse cx="39" cy="22" rx="19" ry="15" fill="#FFFFFF" stroke="#E5D5CE" stroke-width="1.5"/>
+                    <ellipse cx="14" cy="24" rx="11" ry="5" transform="rotate(-18 14 24)" fill="#FFFFFF" stroke="#E5D5CE" stroke-width="1.5"/>
+                    <ellipse cx="64" cy="24" rx="11" ry="5" transform="rotate(18 64 24)" fill="#FFFFFF" stroke="#E5D5CE" stroke-width="1.5"/>
+                    <circle cx="32" cy="22" r="2.2" fill="#7A5649"/>
+                    <circle cx="46" cy="22" r="2.2" fill="#7A5649"/>
+                    <ellipse cx="39" cy="26" rx="3" ry="2.2" fill="#A6DCFF"/>
+                </g>
+                <g transform="translate(208, 30)">
+                    <rect x="44" y="74" width="12" height="32" rx="4" fill="#FFFFFF" stroke="#EADFE3" stroke-width="1.4"/>
+                    <ellipse cx="50" cy="108" rx="30" ry="7" fill="#FFFFFF" stroke="#EADFE3" stroke-width="1.4"/>
+                    <ellipse cx="50" cy="72" rx="48" ry="10" fill="#FFFFFF" stroke="#EADFE3" stroke-width="1.4"/>
+                    <rect x="14" y="34" width="72" height="38" rx="10" fill="#9E7B6B" stroke="#856354" stroke-width="1.5"/>
+                    <path d="M12,38 Q12,24 50,24 Q88,24 88,38 L88,46 Q80,54 74,45 Q66,56 58,44 Q50,55 42,44 Q34,55 26,45 Q18,52 12,44 Z" fill="#FFC4D6" stroke="#F2A4BE" stroke-width="1.4"/>
+                    <circle cx="50" cy="21" r="7" fill="#FF7B9C" stroke="#E86284" stroke-width="1.2"/>
+                </g>
+                <g transform="translate(318, 74)">
+                    <ellipse cx="44" cy="30" rx="22" ry="17" fill="#D5B09B" stroke="#BA927D" stroke-width="1.5"/>
+                    <ellipse cx="16" cy="34" rx="14" ry="6" transform="rotate(-22 16 34)" fill="#D5B09B" stroke="#BA927D" stroke-width="1.5"/>
+                    <ellipse cx="72" cy="34" rx="14" ry="6" transform="rotate(22 72 34)" fill="#D5B09B" stroke="#BA927D" stroke-width="1.5"/>
+                    <circle cx="36" cy="30" r="2.2" fill="#5C3D31"/>
+                    <circle cx="52" cy="30" r="2.2" fill="#5C3D31"/>
+                    <path d="M41,35 Q44,39 47,35 Z" fill="#FF85A8"/>
+                </g>
+            </svg>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-[410px] mx-auto px-3.5 relative z-10 space-y-3.5" style="max-width:410px;margin:0 auto;padding:0 14px;">
+
+        <!-- Profile Card -->
+        <section class="text-center -mt-9" style="margin-top:-36px;text-align:center;">
+            <div id="profileWrapper" style="width:84px;height:84px;">
+                <img id="customFrameOverlayImg" src="" alt="Profile Frame" class="hidden">
+                <div id="avatarMedallion" class="avatar-medallion-3d p-1 flex items-center justify-center" style="width:84px;height:84px;">
+                    <img id="customAvatarImg" src="" alt="Avatar" class="hidden w-full h-full object-cover rounded-full">
+                    <svg id="defaultAvatarSvg" viewBox="0 0 100 100" class="w-full h-full rounded-full bg-[#FFF7FA]">
+                        <circle cx="50" cy="50" r="48" fill="#FFF4F8"/>
+                        <ellipse cx="50" cy="55" rx="26" ry="20" fill="#FFFFFF" stroke="#E6D4CE" stroke-width="2"/>
+                        <ellipse cx="18" cy="56" rx="14" ry="7" transform="rotate(-14 18 56)" fill="#FFFFFF" stroke="#E6D4CE" stroke-width="2"/>
+                        <ellipse cx="82" cy="56" rx="14" ry="7" transform="rotate(14 82 56)" fill="#FFFFFF" stroke="#E6D4CE" stroke-width="2"/>
+                        <circle cx="40" cy="54" r="3.2" fill="#7FBEEB"/>
+                        <circle cx="60" cy="54" r="3.2" fill="#7FBEEB"/>
+                        <path d="M46,60 Q50,64 54,60" fill="none" stroke="#7FBEEB" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M50,36 L40,30 L40,42 Z M50,36 L60,30 L60,42 Z" fill="#FF9EB8"/>
+                    </svg>
+                </div>
+            </div>
+            <h1 id="storeNameDisplay" class="font-quicksand font-bold text-[26px] leading-tight mt-2 text-3d-emboss">draya</h1>
+            <p id="storeBioDisplay" class="text-[12px] font-medium mt-0.5" style="color:var(--text-muted);">Check credit</p>
+            <div class="inline-flex items-center gap-2 mt-2 px-3.5 py-1 rounded-full kawaii-card-3d text-[12px] font-semibold">
+                <span class="text-[#f7a9c4]">♥</span>
+                <span id="avgRatingDisplay">5.0</span>
+                <span style="color:var(--border-color);">•</span>
+                <span id="reviewCountDisplay">0 รีวิว</span>
+            </div>
+        </section>
+
+        <!-- Music Player (5:2) -->
+        <section id="musicPlayerCard" class="kawaii-card-3d rounded-3xl p-2.5">
+            <div id="musicStageBtn" onclick="window.toggleMusic()" class="carousel-frame-52 cursor-pointer" role="button" tabindex="0">
+                <span class="music-note-float" style="left:16%;bottom:24%;animation-delay:0s;">♪</span>
+                <span class="music-note-float" style="left:50%;bottom:28%;animation-delay:0.7s;">♫</span>
+                <span class="music-note-float" style="left:82%;bottom:22%;animation-delay:1.4s;">♡</span>
+                <img id="customMusicImg" src="" alt="Music Cover" class="hidden w-full h-full object-cover">
+                <svg id="defaultCarouselSvg" viewBox="0 0 500 200" class="w-full h-full block">
+                    <rect width="500" height="200" fill="#FFF0F5"/>
+                    <path d="M120,180 V68 Q250,10 380,68 V180 Z" fill="#FFFFFF" stroke="#F5C6D6" stroke-width="3"/>
+                    <path d="M155,95 Q250,42 345,95 Z" fill="#FFD6E5" stroke="#F2AFC6" stroke-width="2"/>
+                    <line x1="195" y1="95" x2="195" y2="174" stroke="#EED9A4" stroke-width="4"/>
+                    <line x1="250" y1="95" x2="250" y2="174" stroke="#EED9A4" stroke-width="4"/>
+                    <line x1="305" y1="95" x2="305" y2="174" stroke="#EED9A4" stroke-width="4"/>
+                    <rect x="148" y="168" width="204" height="16" rx="8" fill="#FFD4E3" stroke="#F0ABC2" stroke-width="2"/>
+                </svg>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding:0 4px;">
+                <div style="min-width:0;">
+                    <div id="songTitleDisplay" class="font-quicksand font-bold text-[13px] truncate">Royal Carousel Music Box</div>
+                    <div id="songArtistDisplay" class="text-[10.5px] truncate" style="color:var(--text-muted);">draya music box</div>
+                </div>
+                <button type="button" id="playToggleBtn" onclick="window.toggleMusic()" class="btn-3d-pink" style="border-radius:9999px;padding:6px 16px;flex-shrink:0;">
+                    <span id="playIcon">▶</span><span id="playText">Play</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Contact Accordion -->
+        <section class="kawaii-card-3d rounded-3xl overflow-hidden">
+            <button type="button" onclick="window.toggleContact()" style="width:100%;padding:12px;display:flex;align-items:center;justify-content:space-between;background:transparent;border:none;text-align:left;cursor:pointer;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <div style="width:36px;height:36px;border-radius:14px;background:#FFF2F6;border:1px solid #FFE0EA;display:flex;align-items:center;justify-content:center;color:#f7a9c4;">
+                        <svg style="width:16px;height:16px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                    </div>
+                    <div>
+                        <h2 id="contactTitleDisplay" class="font-quicksand font-bold text-[13.5px]" style="margin:0;">Contact</h2>
+                        <p id="contactSubDisplay" style="font-size:11px;color:var(--text-muted);margin:0;">แตะเพื่อดูไอดีและลิงก์ติดต่อร้าน</p>
+                    </div>
+                </div>
+                <span id="contactChevron" style="width:28px;height:28px;border-radius:9999px;background:#FFF5F8;border:1px solid #FFE0EA;display:flex;align-items:center;justify-content:center;color:#df86a6;transition:transform 0.2s;">›</span>
+            </button>
+            <div id="contactBody" class="hidden" style="padding:10px 12px 12px;border-top:1px solid #FFF0F5;"></div>
+        </section>
+
+        <!-- Payment Accordion -->
+        <section class="kawaii-card-3d rounded-3xl overflow-hidden">
+            <button type="button" onclick="window.togglePayment()" style="width:100%;padding:12px;display:flex;align-items:center;justify-content:space-between;background:transparent;border:none;text-align:left;cursor:pointer;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <div style="width:36px;height:36px;border-radius:14px;background:#FFF2F6;border:1px solid #FFE0EA;display:flex;align-items:center;justify-content:center;color:#f7a9c4;">
+                        <svg style="width:16px;height:16px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="3"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                    </div>
+                    <div>
+                        <h2 id="paymentTitleDisplay" class="font-quicksand font-bold text-[13.5px]" style="margin:0;">ช่องทางการชำระเงิน</h2>
+                        <p id="paymentSubDisplay" style="font-size:11px;color:var(--text-muted);margin:0;">โอนเงินแล้วรบกวนแจ้งสลิปทางแชทด้วยนะคะ</p>
+                    </div>
+                </div>
+                <span id="paymentChevron" style="width:28px;height:28px;border-radius:9999px;background:#FFF5F8;border:1px solid #FFE0EA;display:flex;align-items:center;justify-content:center;color:#df86a6;transition:transform 0.2s;">›</span>
+            </button>
+            <div id="paymentBody" class="hidden" style="padding:10px 12px 12px;border-top:1px solid #FFF0F5;">
+                <!-- Segmented Pill Switcher -->
+                <div class="pay-pill-track" style="margin-bottom:10px;">
+                    <button type="button" id="payTypeBankBtn" class="pay-pill-btn active" onclick="window.setPaymentType('bank')">
+                        <svg style="width:14px;height:14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 21h18M4 18h16M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 3l9 5H3l9-5z"/></svg>
+                        <span>ธนาคาร</span>
+                    </button>
+                    <button type="button" id="payTypeWalletBtn" class="pay-pill-btn" onclick="window.setPaymentType('wallet')">
+                        <svg style="width:14px;height:14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 7H4a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><circle cx="17" cy="13" r="1.2"/></svg>
+                        <span>ทรูมันนี่</span>
+                    </button>
+                </div>
+                <div id="paymentSubTabs" class="hidden no-scrollbar" style="display:flex;gap:6px;overflow-x:auto;margin-bottom:8px;"></div>
+                <div id="paymentCardDisplay" style="background:#FFF9FB;padding:12px;border-radius:16px;border:1px solid #FFE4EC;">
+                    <div id="bankNameDisplay" style="font-size:11px;font-weight:700;color:#df86a6;"></div>
+                    <div id="accountNumberDisplay" style="font-size:15px;font-weight:700;letter-spacing:0.5px;"></div>
+                    <div id="accountNameDisplay" style="font-size:11px;color:var(--text-muted);"></div>
+                    <div id="slipNoteRow" style="font-size:11px;font-weight:600;color:#B58195;margin-top:4px;">โน้ตสลิป: <span id="slipNoteDisplay"></span></div>
+                    <div style="display:flex;gap:8px;margin-top:10px;">
+                        <button type="button" id="copyAccountBtn" class="btn-3d-pink" style="flex:1;padding:7px 10px;">คัดลอกเลขบัญชี</button>
+                        <button type="button" id="copySlipNoteBtn" class="btn-3d-soft" style="flex:1;padding:7px 10px;color:#c96c8e;">คัดลอกโน้ต</button>
+                    </div>
+                </div>
+                <div id="qrDisplayWrap" class="hidden" style="text-align:center;background:#FFF9FB;padding:10px;border-radius:16px;border:1px solid #FFE4EC;margin-top:10px;">
+                    <img id="qrDisplayImg" src="" alt="QR Code" style="width:144px;height:144px;margin:0 auto;object-fit:contain;border-radius:12px;border:1px solid #FFE0EA;background:#fff;cursor:pointer;">
+                    <div style="font-size:10px;color:var(--text-muted);margin-top:4px;">แตะที่รูปเพื่อขยาย QR Code</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Review Form -->
+        <section class="kawaii-card-3d rounded-3xl p-3.5">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                <div style="display:flex;align-items:center;gap:6px;">
+                    <span id="reviewBadgeDisplay" style="padding:2px 8px;border-radius:9999px;background:#FFF6CC;border:1px solid #F0DC7D;font-weight:700;font-size:10px;">review</span>
+                    <h2 id="reviewTitleDisplay" style="font-weight:700;font-size:13px;margin:0;">เขียนรีวิว</h2>
+                </div>
+                <span style="font-size:10px;color:var(--text-muted);">1–5 คะแนน</span>
+            </div>
+            <form id="reviewForm" style="display:flex;flex-direction:column;gap:10px;">
+                <div style="text-align:center;">
+                    <div id="ratingSelector" style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:4px;"></div>
+                    <div style="font-size:11px;color:var(--text-muted);">ให้คะแนน: <span id="selectedRatingText" style="font-weight:700;color:#df86a6;">5 / 5</span></div>
+                    <input type="hidden" id="reviewRatingValue" value="5">
+                </div>
+                <input type="text" id="reviewerNameInput" required placeholder="ชื่อของคุณ / แอคเคาท์..." class="input-debossed-3d">
+                <textarea id="reviewCommentInput" rows="2" required placeholder="พิมพ์รีวิวความประทับใจ..." class="input-debossed-3d" style="resize:none;"></textarea>
+                <button type="submit" id="reviewSubmitBtn" class="btn-3d-pink" style="width:100%;padding:10px;font-size:13px;">ส่งรีวิว (Send)</button>
+            </form>
+        </section>
+
+        <!-- Reviews List -->
+        <section>
+            <div style="display:flex;align-items:center;gap:6px;padding:0 2px;margin-bottom:8px;">
+                <span style="color:#f7a9c4;">♥</span>
+                <h2 id="reviewsSectionTitleDisplay" style="font-weight:700;font-size:13px;margin:0;">รีวิวจากลูกค้าที่น่ารัก</h2>
+            </div>
+            <div id="reviewsCarousel" class="no-scrollbar" style="display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;"></div>
+        </section>
+
+        <footer id="footerTextDisplay" style="text-align:center;font-size:11px;color:var(--text-muted);padding:6px 0;">♡ Thank you for supporting draya ♡</footer>
+    </main>
+
+    <!-- Lightbox Modal -->
+    <div id="lightboxModal" class="modal-backdrop hidden" style="z-index:9500;">
+        <div style="position:relative;max-width:360px;width:100%;">
+            <button type="button" onclick="window.closeLightbox()" class="btn-3d-soft" style="position:absolute;top:-38px;right:0;width:32px;height:32px;border-radius:9999px;padding:0;">✕</button>
+            <img id="lightboxImg" src="" alt="Preview" style="width:100%;max-height:80vh;object-fit:contain;border-radius:16px;border:2px solid #fff;background:#fff;">
+        </div>
+    </div>
+
+    <!-- Admin Login Modal (NO password hint) -->
+    <div id="adminLoginModal" class="modal-backdrop hidden" style="z-index:10000;">
+        <div class="kawaii-card-3d" style="width:100%;max-width:300px;border-radius:24px;padding:20px;text-align:center;background:#FFFDF9;">
+            <div style="font-size:24px;margin-bottom:6px;">🔐</div>
+            <h3 style="font-weight:700;font-size:14px;margin:0 0 4px;">Admin Studio</h3>
+            <p style="font-size:11px;color:var(--text-muted);margin:0 0 12px;">กรุณากรอกรหัสผ่านแอดมิน</p>
+            <form onsubmit="return window.verifyAdminPassword(event);" style="display:flex;flex-direction:column;gap:10px;">
+                <input type="password" id="adminPasswordInput" required placeholder="กรอกรหัสผ่าน..." class="input-debossed-3d" style="text-align:center;font-weight:700;">
+                <p id="adminLoginError" class="hidden" style="font-size:11px;font-weight:600;color:#C53030;margin:0;">รหัสผ่านไม่ถูกต้อง</p>
+                <div style="display:flex;gap:8px;">
+                    <button type="button" onclick="window.closeAdminLogin()" class="btn-3d-soft" style="flex:1;">ยกเลิก</button>
+                    <button type="submit" class="btn-3d-pink" style="flex:1;">ปลดล็อก</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Studio Modal (ALL 5 Tabs Complete) -->
+    <div id="adminStudioModal" class="modal-backdrop hidden" style="z-index:10000;">
+        <div class="kawaii-card-3d admin-modal-box">
+            <div style="padding:12px;border-bottom:1px solid #FFE4EC;display:flex;align-items:center;justify-content:space-between;background:#FFFFFF;flex-shrink:0;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <h3 style="font-weight:700;font-size:13.5px;margin:0;">⚙️ Admin Studio</h3>
+                    <span id="storageBadgeTop" class="status-badge ok">● พร้อมบันทึก</span>
+                </div>
+                <button type="button" onclick="window.closeAdminStudio()" class="btn-3d-soft" style="width:28px;height:28px;border-radius:9999px;padding:0;">✕</button>
+            </div>
+
+            <div class="admin-tabs-bar no-scrollbar">
+                <button type="button" data-tab="1" onclick="window.switchAdminTab('1')" class="admin-tab-btn btn-3d-pink" style="white-space:nowrap;">1. ชำระเงิน</button>
+                <button type="button" data-tab="2" onclick="window.switchAdminTab('2')" class="admin-tab-btn btn-3d-soft" style="white-space:nowrap;">2. ร้าน &amp; ติดต่อ</button>
+                <button type="button" data-tab="3" onclick="window.switchAdminTab('3')" class="admin-tab-btn btn-3d-soft" style="white-space:nowrap;">3. รูป &amp; เอฟเฟกต์</button>
+                <button type="button" data-tab="4" onclick="window.switchAdminTab('4')" class="admin-tab-btn btn-3d-soft" style="white-space:nowrap;">4. เพลง &amp; รีวิว</button>
+                <button type="button" data-tab="5" onclick="window.switchAdminTab('5')" class="admin-tab-btn btn-3d-soft" style="white-space:nowrap;">5. ระบบ &amp; Firebase</button>
+            </div>
+
+            <div class="admin-scroll-body">
+                <!-- Tab 1: Payment Channels -->
+                <div id="adminTab1" class="admin-tab-panel">
+                    <div class="admin-section-card">
+                        <div class="admin-card-header">
+                            <div class="admin-card-title">จัดการช่องทางชำระเงิน</div>
+                            <button type="button" onclick="window.addPaymentChannel()" class="btn-3d-pink">+ เพิ่มช่องทาง</button>
+                        </div>
+                        <div id="adminPaymentList"></div>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Shop, Theme Hex Colors, Editable Texts & Contacts -->
+                <div id="adminTab2" class="admin-tab-panel hidden">
+                    <div class="admin-section-card">
+                        <div class="admin-card-title" style="margin-bottom:8px;">ข้อมูลร้านค้า</div>
+                        <div class="admin-grid-2" style="margin-bottom:8px;">
+                            <div><label style="display:block;font-weight:600;margin-bottom:2px;">ชื่อร้าน</label><input id="admStoreName" class="input-debossed-3d"></div>
+                            <div><label style="display:block;font-weight:600;margin-bottom:2px;">คำอธิบาย/ไบโอ</label><input id="admStoreBio" class="input-debossed-3d"></div>
+                        </div>
+                        <div><label style="display:block;font-weight:600;margin-bottom:2px;">เปลี่ยนรหัสผ่าน Admin (เว้นว่างหากไม่เปลี่ยน)</label><input type="password" id="admNewPassword" placeholder="รหัสผ่านใหม่..." class="input-debossed-3d"></div>
+                    </div>
+                    <div class="admin-section-card">
+                        <div class="admin-card-header">
+                            <div class="admin-card-title">ปรับสีธีมด้วยโค้ด (Hex Color)</div>
+                            <button type="button" onclick="window.resetThemeColors()" class="btn-3d-soft">รีเซ็ตสีเดิม</button>
+                        </div>
+                        <div class="admin-grid-2">
+                            <div>
+                                <label style="display:block;font-weight:600;margin-bottom:2px;">พื้นหลังบน</label>
+                                <div style="display:flex;align-items:center;gap:4px;">
+                                    <input type="color" id="admColorPicker_bgTop" data-themekey="bgTop" style="width:28px;height:28px;padding:0;border:1px solid var(--border-color);border-radius:8px;background:transparent;cursor:pointer;flex-shrink:0;">
+                                    <input type="text" id="admColorHex_bgTop" data-themekey="bgTop" placeholder="#FFFDF9" class="input-debossed-3d" style="font-family:monospace;">
+                                </div>
+                            </div>
+                            <div>
+                                <label style="display:block;font-weight:600;margin-bottom:2px;">พื้นหลังล่าง</label>
+                                <div style="display:flex;align-items:center;gap:4px;">
+                                    <input type="color" id="admColorPicker_bgBottom" data-themekey="bgBottom" style="width:28px;height:28px;padding:0;border:1px solid var(--border-color);border-radius:8px;background:transparent;cursor:pointer;flex-shrink:0;">
+                                    <input type="text" id="admColorHex_bgBottom" data-themekey="bgBottom" placeholder="#FFF2F6" class="input-debossed-3d" style="font-family:monospace;">
+                                </div>
+                            </div>
+                            <div>
+                                <label style="display:block;font-weight:600;margin-bottom:2px;">พื้นหลังการ์ด</label>
+                                <div style="display:flex;align-items:center;gap:4px;">
+                                    <input type="color" id="admColorPicker_cardBg" data-themekey="cardBg" style="width:28px;height:28px;padding:0;border:1px solid var(--border-color);border-radius:8px;background:transparent;cursor:pointer;flex-shrink:0;">
+                                    <input type="text" id="admColorHex_cardBg" data-themekey="cardBg" placeholder="#FFFFFF" class="input-debossed-3d" style="font-family:monospace;">
+                                </div>
+                            </div>
+                            <div>
+                                <label style="display:block;font-weight:600;margin-bottom:2px;">สีปุ่มหลัก</label>
+                                <div style="display:flex;align-items:center;gap:4px;">
+                                    <input type="color" id="admColorPicker_btnPrimary" data-themekey="btnPrimary" style="width:28px;height:28px;padding:0;border:1px solid var(--border-color);border-radius:8px;background:transparent;cursor:pointer;flex-shrink:0;">
+                                    <input type="text" id="admColorHex_btnPrimary" data-themekey="btnPrimary" placeholder="#f7a9c4" class="input-debossed-3d" style="font-family:monospace;">
+                                </div>
+                            </div>
+                            <div>
+                                <label style="display:block;font-weight:600;margin-bottom:2px;">สีเน้น (Accent)</label>
+                                <div style="display:flex;align-items:center;gap:4px;">
+                                    <input type="color" id="admColorPicker_accent" data-themekey="accent" style="width:28px;height:28px;padding:0;border:1px solid var(--border-color);border-radius:8px;background:transparent;cursor:pointer;flex-shrink:0;">
+                                    <input type="text" id="admColorHex_accent" data-themekey="accent" placeholder="#FF9EB8" class="input-debossed-3d" style="font-family:monospace;">
+                                </div>
+                            </div>
+                            <div>
+                                <label style="display:block;font-weight:600;margin-bottom:2px;">สีเส้นขอบ</label>
+                                <div style="display:flex;align-items:center;gap:4px;">
+                                    <input type="color" id="admColorPicker_border" data-themekey="border" style="width:28px;height:28px;padding:0;border:1px solid var(--border-color);border-radius:8px;background:transparent;cursor:pointer;flex-shrink:0;">
+                                    <input type="text" id="admColorHex_border" data-themekey="border" placeholder="#FFE0EA" class="input-debossed-3d" style="font-family:monospace;">
+                                </div>
+                            </div>
+                            <div>
+                                <label style="display:block;font-weight:600;margin-bottom:2px;">สีตัวอักษรหลัก</label>
+                                <div style="display:flex;align-items:center;gap:4px;">
+                                    <input type="color" id="admColorPicker_textMain" data-themekey="textMain" style="width:28px;height:28px;padding:0;border:1px solid var(--border-color);border-radius:8px;background:transparent;cursor:pointer;flex-shrink:0;">
+                                    <input type="text" id="admColorHex_textMain" data-themekey="textMain" placeholder="#7A5649" class="input-debossed-3d" style="font-family:monospace;">
+                                </div>
+                            </div>
+                            <div>
+                                <label style="display:block;font-weight:600;margin-bottom:2px;">สีตัวอักษรรอง</label>
+                                <div style="display:flex;align-items:center;gap:4px;">
+                                    <input type="color" id="admColorPicker_textMuted" data-themekey="textMuted" style="width:28px;height:28px;padding:0;border:1px solid var(--border-color);border-radius:8px;background:transparent;cursor:pointer;flex-shrink:0;">
+                                    <input type="text" id="admColorHex_textMuted" data-themekey="textMuted" placeholder="#A88679" class="input-debossed-3d" style="font-family:monospace;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="admin-section-card">
+                        <div class="admin-card-title" style="margin-bottom:8px;">แก้ไขข้อความทุกส่วน</div>
+                        <div class="admin-grid-2" style="margin-bottom:6px;">
+                            <div><label style="display:block;font-weight:600;margin-bottom:2px;">หัวข้อติดต่อ</label><input id="admText_contactTitle" class="input-debossed-3d"></div>
+                            <div><label style="display:block;font-weight:600;margin-bottom:2px;">คำอธิบายติดต่อ</label><input id="admText_contactSub" class="input-debossed-3d"></div>
+                        </div>
+                        <div class="admin-grid-2" style="margin-bottom:6px;">
+                            <div><label style="display:block;font-weight:600;margin-bottom:2px;">หัวข้อชำระเงิน</label><input id="admText_paymentTitle" class="input-debossed-3d"></div>
+                            <div><label style="display:block;font-weight:600;margin-bottom:2px;">คำอธิบายชำระเงิน</label><input id="admText_paymentSub" class="input-debossed-3d"></div>
+                        </div>
+                        <div class="admin-grid-2" style="margin-bottom:6px;">
+                            <div><label style="display:block;font-weight:600;margin-bottom:2px;">ป้ายรีวิว (Badge)</label><input id="admText_reviewBadge" class="input-debossed-3d"></div>
+                            <div><label style="display:block;font-weight:600;margin-bottom:2px;">หัวข้อเขียนรีวิว</label><input id="admText_reviewTitle" class="input-debossed-3d"></div>
+                        </div>
+                        <div class="admin-grid-2" style="margin-bottom:6px;">
+                            <div><label style="display:block;font-weight:600;margin-bottom:2px;">ปุ่มส่งรีวิว</label><input id="admText_reviewSubmitText" class="input-debossed-3d"></div>
+                            <div><label style="display:block;font-weight:600;margin-bottom:2px;">หัวข้อรายการรีวิว</label><input id="admText_reviewsSectionTitle" class="input-debossed-3d"></div>
+                        </div>
+                        <div><label style="display:block;font-weight:600;margin-bottom:2px;">ข้อความท้ายเว็บ (Footer)</label><input id="admText_footerText" class="input-debossed-3d"></div>
+                    </div>
+                    <div class="admin-section-card">
+                        <div class="admin-card-header">
+                            <div class="admin-card-title">ลิงก์ติดต่อ (Contact)</div>
+                            <button type="button" onclick="window.addContactLink()" class="btn-3d-blue">+ เพิ่มลิงก์</button>
+                        </div>
+                        <div id="adminContactList"></div>
+                    </div>
+                </div>
+
+                <!-- Tab 3: Images & Floating Effects -->
+                <div id="adminTab3" class="admin-tab-panel hidden">
+                    <div class="admin-section-card">
+                        <div class="admin-card-header">
+                            <div class="admin-card-title">1) แบนเนอร์ส่วนหัว (Header Banner)</div>
+                            <span id="statusImg_banner" class="status-badge">ภาพเดิม</span>
+                        </div>
+                        <div class="admin-btn-row">
+                            <label class="btn-3d-pink">อัปโหลดแบนเนอร์<input type="file" accept="image/*" data-imgkey="banner" class="adm-file-input"></label>
+                            <button type="button" onclick="window.resetImage('banner')" class="btn-3d-soft">ใช้ภาพคาเฟ่เดิม</button>
+                        </div>
+                        <input id="admBannerUrl" placeholder="URL รูปแบนเนอร์..." class="input-debossed-3d" style="margin-bottom:8px;">
+                        <div class="admin-grid-2">
+                            <div><label style="font-weight:600;">ความสูง: <span id="lblBannerHeight">150</span>px</label><input type="range" id="admBannerHeight" min="100" max="260" value="150"></div>
+                            <div><label style="font-weight:600;">การจัดวาง</label><select id="admBannerFit" class="input-debossed-3d"><option value="cover">Cover</option><option value="contain">Contain</option></select></div>
+                        </div>
+                    </div>
+
+                    <div class="admin-section-card">
+                        <div class="admin-card-header">
+                            <div class="admin-card-title">2) รูปโปรไฟล์</div>
+                            <span id="statusImg_avatar" class="status-badge">ภาพเดิม</span>
+                        </div>
+                        <div class="admin-btn-row">
+                            <label class="btn-3d-pink">อัปโหลดโปรไฟล์<input type="file" accept="image/*" data-imgkey="avatar" class="adm-file-input"></label>
+                            <button type="button" onclick="window.resetImage('avatar')" class="btn-3d-soft">ค่าเดิม</button>
+                        </div>
+                        <input id="admAvatarUrl" placeholder="URL รูปโปรไฟล์..." class="input-debossed-3d" style="margin-bottom:8px;">
+                        <label style="font-weight:600;">ขนาด: <span id="lblAvatarSize">84</span>px</label>
+                        <input type="range" id="admAvatarSize" min="60" max="150" value="84">
+                    </div>
+
+                    <div class="admin-section-card">
+                        <div class="admin-card-header">
+                            <div class="admin-card-title">3) กรอบโปรไฟล์ PNG</div>
+                            <span id="statusImg_frame" class="status-badge">ไม่มีกรอบ</span>
+                        </div>
+                        <div class="admin-btn-row">
+                            <label class="btn-3d-pink">อัปโหลดกรอบ<input type="file" accept="image/*" data-imgkey="frame" class="adm-file-input"></label>
+                            <button type="button" onclick="window.resetImage('frame')" class="btn-3d-soft">ลบกรอบ</button>
+                        </div>
+                        <div class="admin-grid-2">
+                            <div><label style="font-weight:600;">ขนาด: <span id="lblFrameSize">110</span>px</label><input type="range" id="admFrameSize" min="70" max="200" value="110"></div>
+                            <div><label style="font-weight:600;">แกน Y: <span id="lblFrameY">0</span>px</label><input type="range" id="admFrameY" min="-30" max="30" value="0"></div>
+                        </div>
+                    </div>
+
+                    <div class="admin-section-card">
+                        <div class="admin-card-header">
+                            <div class="admin-card-title">4) อิโมจิดาว/หัวใจรีวิว</div>
+                            <span id="statusImg_ratingIcon" class="status-badge">ภาพเดิม</span>
+                        </div>
+                        <div class="admin-btn-row">
+                            <label class="btn-3d-pink">อัปโหลดไอคอน<input type="file" accept="image/*" data-imgkey="ratingIcon" class="adm-file-input"></label>
+                            <button type="button" onclick="window.resetImage('ratingIcon')" class="btn-3d-soft">ค่าเดิม</button>
+                        </div>
+                        <input id="admRatingIconUrl" placeholder="URL รูปดาว/หัวใจ..." class="input-debossed-3d" style="margin-bottom:8px;">
+                        <label style="font-weight:600;">ขนาด: <span id="lblRatingSize">24</span>px</label>
+                        <input type="range" id="admRatingSize" min="16" max="44" value="24">
+                    </div>
+
+                    <div class="admin-section-card">
+                        <div class="admin-card-header">
+                            <div class="admin-card-title">5) เอฟเฟกต์ลอย (Floating)</div>
+                            <label style="display:inline-flex;align-items:center;gap:6px;font-weight:600;cursor:pointer;">
+                                <input type="checkbox" id="admFloatEnabled" style="accent-color:#f7a9c4;width:16px;height:16px;"><span>เปิด</span>
+                            </label>
+                        </div>
+                        <div class="admin-btn-row">
+                            <label class="btn-3d-pink">อัปโหลดรูปลอย<input type="file" accept="image/*" data-imgkey="floating" class="adm-file-input"></label>
+                            <button type="button" onclick="window.resetImage('floating')" class="btn-3d-soft">ใช้สัญลักษณ์เดิม</button>
+                            <span id="statusImg_floating" class="status-badge">สัญลักษณ์เดิม</span>
+                        </div>
+                        <input id="admFloatUrl" placeholder="URL รูปลอย..." class="input-debossed-3d" style="margin-bottom:8px;">
+                        <div class="admin-grid-3">
+                            <div><label style="font-weight:600;">ขนาด: <span id="lblFloatSize">28</span></label><input type="range" id="admFloatSize" min="16" max="64" value="28"></div>
+                            <div><label style="font-weight:600;">จำนวน: <span id="lblFloatCount">12</span></label><input type="range" id="admFloatCount" min="4" max="28" value="12"></div>
+                            <div><label style="font-weight:600;">เร็ว: <span id="lblFloatSpeed">10</span>s</label><input type="range" id="admFloatSpeed" min="4" max="20" value="10"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 4: Music & Reviews -->
+                <div id="adminTab4" class="admin-tab-panel hidden">
+                    <div class="admin-section-card">
+                        <div class="admin-card-header">
+                            <div class="admin-card-title">เครื่องเล่นเพลง (5:2)</div>
+                            <span id="statusImg_musicCover" class="status-badge">ภาพเดิม</span>
+                        </div>
+                        <div class="admin-grid-2" style="margin-bottom:8px;">
+                            <div><label style="display:block;font-weight:600;margin-bottom:2px;">ชื่อเพลง</label><input id="admSongTitle" class="input-debossed-3d"></div>
+                            <div><label style="display:block;font-weight:600;margin-bottom:2px;">ศิลปิน</label><input id="admSongArtist" class="input-debossed-3d"></div>
+                        </div>
+                        <div class="admin-btn-row">
+                            <label class="btn-3d-pink">อัปโหลดปกเพลง<input type="file" accept="image/*" data-imgkey="musicCover" class="adm-file-input"></label>
+                            <button type="button" onclick="window.resetImage('musicCover')" class="btn-3d-soft">ใช้ภาพเดิม</button>
+                        </div>
+                        <input id="admMusicCoverUrl" placeholder="URL รูปปกเพลง..." class="input-debossed-3d" style="margin-bottom:10px;">
+                        <div style="border-top:1px solid #FFE4EC;padding-top:10px;">
+                            <div class="admin-card-header">
+                                <div class="admin-card-title">ไฟล์เสียงเพลงประกอบ</div>
+                                <span id="musicFileStatus" class="status-badge">ใช้เสียงกล่องดนตรีเดิม</span>
+                            </div>
+                            <div class="admin-btn-row">
+                                <label class="btn-3d-pink">อัปโหลดไฟล์เพลง (MP3/WAV/M4A)<input type="file" id="admMusicFile" accept="audio/*" class="adm-file-input"></label>
+                                <button type="button" onclick="window.clearMusicFile()" class="btn-3d-soft">ล้างไฟล์เพลง</button>
+                            </div>
+                            <input id="admMusicUrl" placeholder="URL ไฟล์เสียง .mp3 (ถ้ามี)" class="input-debossed-3d">
+                        </div>
+                    </div>
+                    <div class="admin-section-card">
+                        <div class="admin-card-title" style="margin-bottom:8px;">จัดการ / ลบรีวิว</div>
+                        <div id="adminReviewsList" style="max-height:200px;overflow-y:auto;"></div>
+                    </div>
+                </div>
+
+                <!-- Tab 5: System & Firebase -->
+                <div id="adminTab5" class="admin-tab-panel hidden">
+                    <div class="admin-section-card">
+                        <div class="admin-card-header">
+                            <div class="admin-card-title">Firebase Realtime Database</div>
+                            <span id="firebaseStatusBadge" class="status-badge">● ซิงค์ในเครื่อง</span>
+                        </div>
+                        <input id="admFirebaseUrl" placeholder="https://your-project-default-rtdb.firebaseio.com/" class="input-debossed-3d" style="font-family:monospace;font-size:10.5px;">
+                        <p id="firebaseDetailMsg" style="font-size:10.5px;color:var(--text-muted);margin:6px 0 8px;">ข้อมูลจะถูกบันทึกลง IndexedDB + localStorage อัตโนมัติแม้ไม่ตั้งค่า Firebase</p>
+                        <div class="admin-grid-3" style="margin-bottom:10px;">
+                            <button type="button" onclick="window.testFirebaseSync()" class="btn-3d-soft">Test / Sync</button>
+                            <button type="button" onclick="window.pullFromFirebase(true, true)" class="btn-3d-blue">ดึงข้อมูล (Pull)</button>
+                            <button type="button" onclick="window.pushToFirebase(true)" class="btn-3d-pink">ส่งขึ้นคลาวด์</button>
+                        </div>
+                        <div class="admin-grid-2" style="margin-bottom:8px;">
+                            <button type="button" onclick="window.exportJson()" class="btn-3d-soft">Export JSON</button>
+                            <label class="btn-3d-soft">Import JSON<input type="file" accept=".json" id="importJsonInput"></label>
+                        </div>
+                        <button type="button" onclick="window.resetAllDefaults()" class="btn-3d-soft" style="width:100%;color:#C53030;">รีเซ็ตค่าเริ่มต้นทั้งหมด</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-modal-footer">
+                <button type="button" onclick="window.saveAdminSettings()" class="btn-3d-pink" style="width:100%;padding:10px;font-size:12.5px;">บันทึกและนำไปใช้</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toastBox" class="hidden" style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:10050;padding:8px 16px;border-radius:9999px;background:#7A5649;color:#fff;font-size:12px;font-weight:500;box-shadow:0 8px 20px rgba(0,0,0,0.2);white-space:nowrap;"></div>
+
+    <script>
+        (function () {
+            'use strict';
+            var STORAGE_KEY = 'draya_cafe_v5';
+            var IDB_NAME = 'drayaCafeDB';
+            var IDB_STORE = 'app_state';
+            var IDB_KEY = 'main';
+            var FB_NODE = 'draya_store';
+            var DEFAULT_FIREBASE_URL = 'https://c1712-c52ae-default-rtdb.asia-southeast1.firebasedatabase.app/';
+
+            var DEFAULT_STATE = {
+                password: '1234',
+                updatedAt: 0,
+                storeName: 'draya',
+                storeBio: 'Check credit',
+                contacts: [
+                    { id: 'c1', label: 'LINE', value: '@draya', url: 'https://line.me/' },
+                    { id: 'c2', label: 'Instagram', value: 'draya.cafe', url: 'https://instagram.com/' }
+                ],
+                paymentChannels: [
+                    { id: 'p1', type: 'bank', provider: 'กสิกรไทย', number: '000-0-00000-0', accountName: 'draya', slipNote: 'ค่าสินค้า draya', qrCode: '' },
+                    { id: 'p2', type: 'wallet', provider: 'TrueMoney Wallet', number: '000-000-0000', accountName: 'draya', slipNote: 'ค่าสินค้า draya', qrCode: '' }
+                ],
+                images: { banner: '', avatar: '', frame: '', ratingIcon: '', floating: '', musicCover: '' },
+                sizes: { bannerHeight: 150, bannerFit: 'cover', avatar: 84, frame: 110, frameY: 0, ratingIcon: 24, floatSize: 28, floatCount: 12, floatSpeed: 10 },
+                floatEnabled: true,
+                music: { title: 'Royal Carousel Music Box', artist: 'draya music box', audioUrl: '', audioData: '' },
+                theme: { bgTop: '#FFFDF9', bgBottom: '#FFF2F6', cardBg: '#FFFFFF', btnPrimary: '#f7a9c4', accent: '#FF9EB8', border: '#FFE0EA', textMain: '#7A5649', textMuted: '#A88679' },
+                texts: { contactTitle: 'Contact', contactSub: 'แตะเพื่อดูไอดีและลิงก์ติดต่อร้าน', paymentTitle: 'ช่องทางการชำระเงิน', paymentSub: 'โอนเงินแล้วรบกวนแจ้งสลิปทางแชทด้วยนะคะ', reviewBadge: 'review', reviewTitle: 'เขียนรีวิว', reviewSubmitText: 'ส่งรีวิว (Send)', reviewsSectionTitle: 'รีวิวจากลูกค้าที่น่ารัก', footerText: '♡ Thank you for supporting draya ♡' },
+                firebaseUrl: DEFAULT_FIREBASE_URL,
+                reviews: [
+                    { id: 1, name: 'คุณลูกค้าใจดี', date: '20 ธ.ค. 2569', rating: 5, comment: 'แพ็กของน่ารักมาก ส่งไวสุดๆ ประทับใจร้าน draya มากค่ะ ♡' },
+                    { id: 2, name: 'น้องมิ้นท์', date: '18 ธ.ค. 2569', rating: 5, comment: 'ตอบแชทไว ใจดีมากๆ ไว้มาอุดหนุนอีกแน่นอนค่ะ' }
+                ]
+            };
+
+            var state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+            var activePayType = 'bank';
+            var activePayId = 'p1';
+            var isPlaying = false;
+            var htmlAudio = null;
+            var audioCtx = null;
+            var melodyTimer = null;
+            var toastTimer = null;
+
+            function byId(id) {
+                try { return document.getElementById(id); } catch (e) { return null; }
+            }
+
+            window.forceUnlockUI = function () {
+                try {
+                    document.querySelectorAll('.modal-backdrop').forEach(function (el) {
+                        el.classList.add('hidden');
+                    });
+                    if (document.body) {
+                        document.body.style.pointerEvents = '';
+                        document.body.style.overflow = '';
+                    }
+                } catch (e) {}
+            };
+
+            function isValidImgUrl(u) { return Boolean(u && (/^https?:\/\//i.test(u) || /^data:image\//i.test(u))); }
+
+            function showToast(msg) {
+                try {
+                    var el = byId('toastBox');
+                    if (!el) return;
+                    el.textContent = msg;
+                    el.classList.remove('hidden');
+                    clearTimeout(toastTimer);
+                    toastTimer = setTimeout(function () { el.classList.add('hidden'); }, 2500);
+                } catch (e) {}
+            }
+
+            function copyText(text, msg) {
+                try {
+                    var ta = document.createElement('textarea');
+                    ta.value = text || '';
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    showToast(msg || 'คัดลอกเรียบร้อยแล้ว ♡');
+                } catch (e) { showToast('คัดลอกไม่สำเร็จ'); }
+            }
+
+            function normalizeFirebaseUrl(raw) {
+                try {
+                    var s = String(raw || '').trim();
+                    if (!s) return '';
+                    s = s.replace(/^https?:\/\//i, function (m) { return m.toLowerCase(); });
+                    if (!/^https?:\/\//i.test(s)) s = 'https://' + s;
+                    s = s.replace(/\/+$/, '').replace(/\/draya_store\.json$/i, '').replace(/\.json$/i, '').replace(/\/+$/, '');
+                    return s;
+                } catch (e) { return ''; }
+            }
+
+            function setFirebaseStatus(badgeText, kind, detailText) {
+                try {
+                    var b = byId('firebaseStatusBadge'), d = byId('firebaseDetailMsg');
+                    if (b) {
+                        b.textContent = badgeText;
+                        b.className = 'status-badge' + (kind === 'ok' ? ' ok' : kind === 'err' ? ' err' : '');
+                    }
+                    if (d && detailText !== undefined) d.textContent = detailText;
+                } catch (e) {}
+            }
+
+            function fbErrorMsg(status, err) {
+                if (status === 401 || status === 403) return 'HTTP ' + status + ': Firebase Rules ยังไม่อนุญาต (.read/.write = true)';
+                if (status === 404) return 'HTTP 404: URL ของ Firebase ไม่ถูกต้อง';
+                if (status === 413) return 'HTTP 413: ข้อมูลรูปภาพใหญ่เกินไป';
+                if (status > 0) return 'HTTP ' + status + ': เชื่อมต่อ Firebase ไม่สำเร็จ';
+                return 'เชื่อมต่อไม่ได้ (Network/CORS): ' + (err && err.message ? err.message : 'ตรวจสอบ URL และอินเทอร์เน็ต');
+            }
+
+            /* === IndexedDB & localStorage === */
+            function openIdb() {
+                return new Promise(function (resolve) {
+                    if (!window.indexedDB) { resolve(null); return; }
+                    try {
+                        var req = indexedDB.open(IDB_NAME, 1);
+                        req.onupgradeneeded = function (e) {
+                            var db = e.target.result;
+                            if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+                        };
+                        req.onsuccess = function () { resolve(req.result); };
+                        req.onerror = function () { resolve(null); };
+                    } catch (e) { resolve(null); }
+                });
+            }
+
+            function idbSet(data) {
+                return openIdb().then(function (db) {
+                    if (!db) return false;
+                    return new Promise(function (resolve) {
+                        try {
+                            var tx = db.transaction(IDB_STORE, 'readwrite');
+                            tx.objectStore(IDB_STORE).put(data, IDB_KEY);
+                            tx.oncomplete = function () { resolve(true); };
+                            tx.onerror = function () { resolve(false); };
+                        } catch (e) { resolve(false); }
+                    });
+                });
+            }
+
+            function idbGet() {
+                return openIdb().then(function (db) {
+                    if (!db) return null;
+                    return new Promise(function (resolve) {
+                        try {
+                            var tx = db.transaction(IDB_STORE, 'readonly');
+                            var req = tx.objectStore(IDB_STORE).get(IDB_KEY);
+                            req.onsuccess = function () { resolve(req.result || null); };
+                            req.onerror = function () { resolve(null); };
+                        } catch (e) { resolve(null); }
+                    });
+                });
+            }
+
+            function mergeState(raw) {
+                try {
+                    var p = raw && typeof raw === 'object' ? raw : {};
+                    return {
+                        password: p.password ? String(p.password) : '1234',
+                        updatedAt: Number(p.updatedAt) || 0,
+                        storeName: p.storeName || 'draya',
+                        storeBio: p.storeBio !== undefined ? p.storeBio : 'Check credit',
+                        contacts: Array.isArray(p.contacts) && p.contacts.length ? p.contacts : JSON.parse(JSON.stringify(DEFAULT_STATE.contacts)),
+                        paymentChannels: Array.isArray(p.paymentChannels) && p.paymentChannels.length ? p.paymentChannels : JSON.parse(JSON.stringify(DEFAULT_STATE.paymentChannels)),
+                        images: Object.assign({}, DEFAULT_STATE.images, p.images || {}),
+                        sizes: Object.assign({}, DEFAULT_STATE.sizes, p.sizes || {}),
+                        floatEnabled: p.floatEnabled !== undefined ? Boolean(p.floatEnabled) : true,
+                        music: Object.assign({}, DEFAULT_STATE.music, p.music || {}),
+                        theme: Object.assign({}, DEFAULT_STATE.theme, p.theme || {}),
+                        texts: Object.assign({}, DEFAULT_STATE.texts, p.texts || {}),
+                        firebaseUrl: p.firebaseUrl && String(p.firebaseUrl).trim() ? String(p.firebaseUrl) : DEFAULT_FIREBASE_URL,
+                        reviews: Array.isArray(p.reviews) ? p.reviews : JSON.parse(JSON.stringify(DEFAULT_STATE.reviews))
+                    };
+                } catch (e) {
+                    return JSON.parse(JSON.stringify(DEFAULT_STATE));
+                }
+            }
+
+            async function saveState() {
+                try {
+                    state.updatedAt = Date.now();
+                    var ok = await idbSet(state);
+                    try {
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                    } catch (e) {
+                        try {
+                            var lite = JSON.parse(JSON.stringify(state));
+                            Object.keys(lite.images).forEach(function (k) {
+                                if (String(lite.images[k] || '').startsWith('data:')) lite.images[k] = '';
+                            });
+                            if (lite.music && String(lite.music.audioData || '').startsWith('data:')) {
+                                lite.music.audioData = '';
+                            }
+                            localStorage.setItem(STORAGE_KEY, JSON.stringify(lite));
+                        } catch (err) {}
+                    }
+                    var b = byId('storageBadgeTop');
+                    if (b) { b.textContent = ok ? '● บันทึกแล้ว' : '● Local'; b.className = 'status-badge ok'; }
+                } catch (e) {}
+            }
+
+            function compressImageFile(file, maxDim, keepPng) {
+                return new Promise(function (resolve) {
+                    try {
+                        var reader = new FileReader();
+                        reader.onerror = function () { resolve(''); };
+                        reader.onload = function (ev) {
+                            var raw = ev.target.result;
+                            if (file.type === 'image/gif' || file.type === 'image/svg+xml') { resolve(raw); return; }
+                            var img = new Image();
+                            img.onerror = function () { resolve(raw); };
+                            img.onload = function () {
+                                try {
+                                    var w = img.width, h = img.height;
+                                    if (w > maxDim || h > maxDim) {
+                                        var r = Math.min(maxDim / w, maxDim / h);
+                                        w = Math.round(w * r); h = Math.round(h * r);
+                                    }
+                                    var c = document.createElement('canvas');
+                                    c.width = w; c.height = h;
+                                    c.getContext('2d').drawImage(img, 0, 0, w, h);
+                                    resolve(c.toDataURL(keepPng ? 'image/png' : 'image/jpeg', keepPng ? 1 : 0.78));
+                                } catch (e) { resolve(raw); }
+                            };
+                            img.src = raw;
+                        };
+                        reader.readAsDataURL(file);
+                    } catch (e) { resolve(''); }
+                });
+            }
+
+            /* === Firebase Non-Blocking Sync === */
+            window.pushToFirebase = async function (showFeedback) {
+                try {
+                    var base = normalizeFirebaseUrl(state.firebaseUrl || DEFAULT_FIREBASE_URL);
+                    if (!base) { if (showFeedback) showToast('กรุณากรอก Firebase URL ก่อน'); return false; }
+                    state.firebaseUrl = base + '/';
+                    setFirebaseStatus('● กำลังส่ง...', '', 'กำลังส่งข้อมูลขึ้น Firebase...');
+                    var payload = JSON.parse(JSON.stringify(state));
+                    if (payload.music && typeof payload.music.audioData === 'string' && payload.music.audioData.length > 1500000) {
+                        payload.music.audioData = '';
+                    }
+                    var res = await fetch(base + '/' + FB_NODE + '.json', {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!res.ok) {
+                        var m = fbErrorMsg(res.status, null);
+                        setFirebaseStatus('● ซิงค์ไม่สำเร็จ', 'err', m);
+                        if (showFeedback) showToast(m);
+                        return false;
+                    }
+                    setFirebaseStatus('● เชื่อมต่อแล้ว', 'ok', 'ส่งข้อมูลขึ้น Firebase สำเร็จ');
+                    if (showFeedback) showToast('ส่งข้อมูลขึ้นคลาวด์สำเร็จ ♡');
+                    return true;
+                } catch (e) {
+                    var m2 = fbErrorMsg(0, e);
+                    setFirebaseStatus('● ซิงค์ไม่สำเร็จ', 'err', m2);
+                    if (showFeedback) showToast(m2);
+                    return false;
+                }
+            };
+
+            window.pullFromFirebase = async function (showFeedback, force) {
+                try {
+                    var base = normalizeFirebaseUrl(state.firebaseUrl || DEFAULT_FIREBASE_URL);
+                    if (!base) { if (showFeedback) showToast('กรุณากรอก Firebase URL ก่อน'); return false; }
+                    state.firebaseUrl = base + '/';
+                    setFirebaseStatus('● กำลังดึง...', '', 'กำลังตรวจสอบข้อมูลบนคลาวด์...');
+                    var res = await fetch(base + '/' + FB_NODE + '.json', { cache: 'no-store' });
+                    if (!res.ok) {
+                        var m = fbErrorMsg(res.status, null);
+                        setFirebaseStatus('● ซิงค์ไม่สำเร็จ', 'err', m);
+                        if (showFeedback) showToast(m);
+                        return false;
+                    }
+                    var remote = await res.json();
+                    if (!remote) {
+                        setFirebaseStatus('● เชื่อมต่อได้', 'ok', 'คลาวด์ว่างเปล่า กดส่งขึ้นคลาวด์เพื่อบันทึกครั้งแรก');
+                        if (showFeedback) showToast('เชื่อมต่อได้ แต่ยังไม่มีข้อมูลบนคลาวด์');
+                        return true;
+                    }
+                    if (force || (Number(remote.updatedAt) || 0) > (Number(state.updatedAt) || 0)) {
+                        state = mergeState(remote);
+                        state.firebaseUrl = base + '/';
+                        await saveState();
+                        renderUI();
+                        populateAdminForm();
+                    }
+                    setFirebaseStatus('● เชื่อมต่อแล้ว', 'ok', 'ดึงข้อมูลจาก Firebase สำเร็จ');
+                    if (showFeedback) showToast('ดึงข้อมูลสำเร็จ ♡');
+                    return true;
+                } catch (e) {
+                    var m2 = fbErrorMsg(0, e);
+                    setFirebaseStatus('● ซิงค์ไม่สำเร็จ', 'err', m2);
+                    if (showFeedback) showToast(m2);
+                    return false;
+                }
+            };
+
+            window.testFirebaseSync = async function () {
+                try {
+                    var inp = byId('admFirebaseUrl');
+                    state.firebaseUrl = normalizeFirebaseUrl(inp ? inp.value : '');
+                    state.firebaseUrl = state.firebaseUrl ? (state.firebaseUrl + '/') : DEFAULT_FIREBASE_URL;
+                    if (inp) inp.value = state.firebaseUrl;
+                    await saveState();
+                    await window.pullFromFirebase(true, false);
+                } catch (e) {}
+            };
+
+            /* === Rendering === */
+            function ratingIconHTML(active, size) {
+                if (state.images.ratingIcon) {
+                    return '<img src="' + state.images.ratingIcon + '" alt="" style="width:' + size + 'px;height:' + size + 'px;object-fit:contain;opacity:' + (active ? '1' : '0.25') + ';">';
+                }
+                return '<svg style="width:' + size + 'px;height:' + size + 'px;" viewBox="0 0 32 32"><path d="M16 27 C16 27 4 18.5 4 11 C4 7 7.5 4.5 11 6 C13.5 7 15 9 16 10.5 C17 9 18.5 7 21 6 C24.5 4.5 28 7 28 11 C28 18.5 16 27 16 27 Z" fill="' + (active ? '#f7a9c4' : '#FFE6EE') + '" stroke="' + (active ? '#df86a6' : '#F4C6D6') + '" stroke-width="1.6"/></svg>';
+            }
+
+            function renderRatingSelector(val) {
+                try {
+                    var wrap = byId('ratingSelector'); if (!wrap) return;
+                    wrap.innerHTML = '';
+                    var size = Number(state.sizes.ratingIcon) || 24;
+                    for (var i = 1; i <= 5; i++) {
+                        (function (score) {
+                            var btn = document.createElement('button');
+                            btn.type = 'button';
+                            btn.style.cssText = 'background:transparent;border:none;padding:2px;cursor:pointer;';
+                            btn.innerHTML = ratingIconHTML(score <= val, size);
+                            btn.onclick = function () {
+                                var rv = byId('reviewRatingValue'), rt = byId('selectedRatingText');
+                                if (rv) rv.value = String(score);
+                                if (rt) rt.textContent = score + ' / 5';
+                                renderRatingSelector(score);
+                            };
+                            wrap.appendChild(btn);
+                        })(i);
+                    }
+                } catch (e) {}
+            }
+
+            function renderFloatingParticles() {
+                try {
+                    var layer = byId('floatingParticlesLayer'); if (!layer) return;
+                    layer.innerHTML = '';
+                    if (!state.floatEnabled) return;
+                    var count = Number(state.sizes.floatCount) || 12, size = Number(state.sizes.floatSize) || 28, speed = Number(state.sizes.floatSpeed) || 10;
+                    for (var i = 0; i < count; i++) {
+                        var el = document.createElement('div');
+                        el.className = 'floating-particle-item';
+                        el.style.left = (Math.random() * 94) + 'vw';
+                        el.style.animationDuration = (speed + Math.random() * 4).toFixed(1) + 's';
+                        el.style.animationDelay = (-Math.random() * speed).toFixed(1) + 's';
+                        if (state.images.floating) {
+                            var img = document.createElement('img');
+                            img.src = state.images.floating;
+                            img.style.cssText = 'width:' + size + 'px;height:' + size + 'px;object-fit:contain;';
+                            el.appendChild(img);
+                        } else {
+                            el.textContent = i % 2 === 0 ? '✦' : '♡';
+                            el.style.fontSize = Math.max(14, Math.round(size * 0.72)) + 'px';
+                            el.style.color = '#FF9EB8';
+                        }
+                        layer.appendChild(el);
+                    }
+                } catch (e) {}
+            }
+
+            function renderContacts() {
+                try {
+                    var body = byId('contactBody'); if (!body) return;
+                    body.innerHTML = '';
+                    state.contacts.forEach(function (c) {
+                        var row = document.createElement('div');
+                        row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;background:#FFF9FB;padding:10px;border-radius:14px;border:1px solid #FFE4EC;margin-bottom:8px;';
+                        row.innerHTML = '<div style="min-width:0;"><div style="font-size:10.5px;font-weight:700;color:#df86a6;">' + (c.label || 'Contact') + '</div><div style="font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + (c.value || '') + '</div></div>';
+                        var acts = document.createElement('div');
+                        acts.style.cssText = 'display:flex;gap:6px;flex-shrink:0;';
+                        var cp = document.createElement('button');
+                        cp.type = 'button'; cp.className = 'btn-3d-soft'; cp.textContent = 'คัดลอก';
+                        cp.onclick = function () { copyText(c.value); };
+                        var lnk = document.createElement('a');
+                        lnk.href = c.url || '#'; lnk.target = '_blank'; lnk.rel = 'noopener';
+                        lnk.className = 'btn-3d-pink'; lnk.textContent = 'เปิด'; lnk.style.textDecoration = 'none';
+                        acts.appendChild(cp); acts.appendChild(lnk); row.appendChild(acts); body.appendChild(row);
+                    });
+                } catch (e) {}
+            }
+
+            window.setPaymentType = function (t) {
+                try {
+                    activePayType = t;
+                    var b1 = byId('payTypeBankBtn'), b2 = byId('payTypeWalletBtn');
+                    if (b1) b1.classList.toggle('active', t === 'bank');
+                    if (b2) b2.classList.toggle('active', t === 'wallet');
+                    var list = state.paymentChannels.filter(function (c) { return c.type === t; });
+                    if (list.length) activePayId = list[0].id;
+                    renderPayment();
+                } catch (e) {}
+            };
+
+            function renderPayment() {
+                try {
+                    var list = state.paymentChannels.filter(function (c) { return c.type === activePayType; });
+                    var sub = byId('paymentSubTabs');
+                    if (sub) {
+                        sub.innerHTML = '';
+                        if (list.length > 1) {
+                            sub.classList.remove('hidden');
+                            list.forEach(function (ch) {
+                                var b = document.createElement('button');
+                                b.type = 'button';
+                                b.className = ch.id === activePayId ? 'btn-3d-pink' : 'btn-3d-soft';
+                                b.textContent = ch.provider || 'ช่องทาง';
+                                b.style.whiteSpace = 'nowrap';
+                                b.onclick = function () { activePayId = ch.id; renderPayment(); };
+                                sub.appendChild(b);
+                            });
+                        } else sub.classList.add('hidden');
+                    }
+                    var ch = list.find(function (x) { return x.id === activePayId; }) || list[0] || state.paymentChannels[0];
+                    if (!ch) return;
+                    activePayId = ch.id;
+                    var bn = byId('bankNameDisplay'), an = byId('accountNumberDisplay'), ana = byId('accountNameDisplay');
+                    if (bn) bn.textContent = ch.provider || '';
+                    if (an) an.textContent = ch.number || '';
+                    if (ana) ana.textContent = 'ชื่อบัญชี: ' + (ch.accountName || '');
+                    var note = (ch.slipNote || '').trim();
+                    var snr = byId('slipNoteRow'), csnb = byId('copySlipNoteBtn'), snd = byId('slipNoteDisplay');
+                    if (snr) snr.classList.toggle('hidden', !note);
+                    if (csnb) csnb.classList.toggle('hidden', !note);
+                    if (snd) snd.textContent = note;
+                    var cab = byId('copyAccountBtn');
+                    if (cab) cab.onclick = function () { copyText(ch.number, 'คัดลอกเลขบัญชีแล้ว ♡'); };
+                    if (csnb) csnb.onclick = function () { copyText(note, 'คัดลอกโน้ตสลิปแล้ว ♡'); };
+                    var qrWrap = byId('qrDisplayWrap'), qrImg = byId('qrDisplayImg');
+                    if (qrWrap && qrImg) {
+                        if (ch.qrCode) {
+                            qrImg.src = ch.qrCode; qrWrap.classList.remove('hidden');
+                            qrImg.onclick = function () { byId('lightboxImg').src = ch.qrCode; byId('lightboxModal').classList.remove('hidden'); };
+                        } else qrWrap.classList.add('hidden');
+                    }
+                } catch (e) {}
+            }
+
+            function renderReviews() {
+                try {
+                    var wrap = byId('reviewsCarousel'); if (!wrap) return;
+                    wrap.innerHTML = '';
+                    var list = state.reviews || [];
+                    list.forEach(function (r) {
+                        var card = document.createElement('div');
+                        card.className = 'kawaii-card-3d';
+                        card.style.cssText = 'border-radius:16px;padding:12px;width:230px;flex-shrink:0;display:flex;flex-direction:column;gap:6px;';
+                        var stars = '';
+                        for (var i = 1; i <= 5; i++) stars += ratingIconHTML(i <= r.rating, 14);
+                        card.innerHTML = '<div style="display:flex;align-items:center;gap:8px;"><div style="width:28px;height:28px;border-radius:9999px;background:#FFE6EE;color:#df86a6;font-weight:700;font-size:11px;display:flex;align-items:center;justify-content:center;">' + (r.name || '?').charAt(0).toUpperCase() + '</div><div><div style="font-weight:700;font-size:12px;">' + (r.name || '') + '</div><div style="font-size:10px;color:var(--text-muted);">' + (r.date || '') + '</div></div></div><div style="display:flex;gap:2px;">' + stars + '</div><p style="font-size:11.5px;margin:0;word-break:break-word;">' + (r.comment || '') + '</p>';
+                        wrap.appendChild(card);
+                    });
+                    var count = list.length;
+                    var avg = count ? (list.reduce(function (s, x) { return s + Number(x.rating || 5); }, 0) / count).toFixed(1) : '5.0';
+                    var ad = byId('avgRatingDisplay'), rc = byId('reviewCountDisplay');
+                    if (ad) ad.textContent = avg;
+                    if (rc) rc.textContent = count + ' รีวิว';
+                } catch (e) {}
+            }
+
+            function renderUI() {
+                try {
+                    var th = Object.assign({}, DEFAULT_STATE.theme, state.theme || {});
+                    var rootStyle = document.documentElement.style;
+                    rootStyle.setProperty('--bg-top', th.bgTop);
+                    rootStyle.setProperty('--bg-bottom', th.bgBottom);
+                    rootStyle.setProperty('--card-bg', th.cardBg);
+                    rootStyle.setProperty('--btn-primary', th.btnPrimary);
+                    rootStyle.setProperty('--accent-color', th.accent);
+                    rootStyle.setProperty('--border-color', th.border);
+                    rootStyle.setProperty('--text-main', th.textMain);
+                    rootStyle.setProperty('--text-muted', th.textMuted);
+
+                    var tx = Object.assign({}, DEFAULT_STATE.texts, state.texts || {});
+                    var textMap = [
+                        ['contactTitleDisplay', tx.contactTitle],
+                        ['contactSubDisplay', tx.contactSub],
+                        ['paymentTitleDisplay', tx.paymentTitle],
+                        ['paymentSubDisplay', tx.paymentSub],
+                        ['reviewBadgeDisplay', tx.reviewBadge],
+                        ['reviewTitleDisplay', tx.reviewTitle],
+                        ['reviewSubmitBtn', tx.reviewSubmitText],
+                        ['reviewsSectionTitleDisplay', tx.reviewsSectionTitle],
+                        ['footerTextDisplay', tx.footerText]
+                    ];
+                    textMap.forEach(function (pair) {
+                        var el = byId(pair[0]);
+                        if (el) el.textContent = pair[1] !== undefined ? pair[1] : '';
+                    });
+
+                    var sn = byId('storeNameDisplay'), sb = byId('storeBioDisplay'), st = byId('songTitleDisplay'), sa = byId('songArtistDisplay');
+                    if (sn) sn.textContent = state.storeName || 'draya';
+                    if (sb) sb.textContent = state.storeBio || '';
+                    if (st) st.textContent = state.music.title || 'Royal Carousel Music Box';
+                    if (sa) sa.textContent = state.music.artist || '';
+
+                    var bImg = byId('customBannerImg'), bSvg = byId('defaultHeaderSvgWrap');
+                    if (bImg && bSvg) {
+                        if (state.images.banner) {
+                            bImg.src = state.images.banner;
+                            bImg.style.height = (Number(state.sizes.bannerHeight) || 150) + 'px';
+                            bImg.style.objectFit = state.sizes.bannerFit || 'cover';
+                            bImg.classList.remove('hidden'); bSvg.classList.add('hidden');
+                        } else { bImg.classList.add('hidden'); bSvg.classList.remove('hidden'); }
+                    }
+
+                    var avSize = Number(state.sizes.avatar) || 84;
+                    var frSize = Number(state.sizes.frame) || 110;
+                    var frY = Number(state.sizes.frameY) || 0;
+                    document.documentElement.style.setProperty('--frame-y', frY + 'px');
+                    var pw = byId('profileWrapper'), am = byId('avatarMedallion');
+                    if (pw) {
+                        pw.style.width = Math.max(avSize, state.images.frame ? frSize : avSize) + 'px';
+                        pw.style.height = Math.max(avSize, state.images.frame ? frSize : avSize) + 'px';
+                    }
+                    if (am) {
+                        am.style.width = avSize + 'px';
+                        am.style.height = avSize + 'px';
+                    }
+                    var cai = byId('customAvatarImg'), das = byId('defaultAvatarSvg');
+                    if (cai && das) {
+                        if (state.images.avatar) { cai.src = state.images.avatar; cai.classList.remove('hidden'); das.classList.add('hidden'); }
+                        else { cai.classList.add('hidden'); das.classList.remove('hidden'); }
+                    }
+                    var cfo = byId('customFrameOverlayImg');
+                    if (cfo) {
+                        if (state.images.frame) { cfo.src = state.images.frame; cfo.style.width = frSize + 'px'; cfo.style.height = frSize + 'px'; cfo.classList.remove('hidden'); }
+                        else cfo.classList.add('hidden');
+                    }
+                    var cmi = byId('customMusicImg'), dcs = byId('defaultCarouselSvg');
+                    if (cmi && dcs) {
+                        if (state.images.musicCover) { cmi.src = state.images.musicCover; cmi.classList.remove('hidden'); dcs.classList.add('hidden'); }
+                        else { cmi.classList.add('hidden'); dcs.classList.remove('hidden'); }
+                    }
+
+                    renderContacts();
+                    renderPayment();
+                    renderRatingSelector(Number((byId('reviewRatingValue') || {}).value) || 5);
+                    renderFloatingParticles();
+                    renderReviews();
+                } catch (e) {}
+            }
+
+            /* === Global Window Actions === */
+            window.toggleContact = function () {
+                try {
+                    var b = byId('contactBody'), h = b.classList.toggle('hidden');
+                    byId('contactChevron').style.transform = h ? 'rotate(0deg)' : 'rotate(90deg)';
+                } catch (e) {}
+            };
+            window.togglePayment = function () {
+                try {
+                    var b = byId('paymentBody'), h = b.classList.toggle('hidden');
+                    byId('paymentChevron').style.transform = h ? 'rotate(0deg)' : 'rotate(90deg)';
+                } catch (e) {}
+            };
+            window.closeLightbox = function () { try { byId('lightboxModal').classList.add('hidden'); } catch (e) {} };
+            window.openAdminLogin = function () {
+                try {
+                    byId('adminLoginError').classList.add('hidden');
+                    byId('adminPasswordInput').value = '';
+                    byId('adminLoginModal').classList.remove('hidden');
+                } catch (e) {}
+            };
+            window.closeAdminLogin = function () { try { byId('adminLoginModal').classList.add('hidden'); } catch (e) {} };
+            window.closeAdminStudio = function () { try { byId('adminStudioModal').classList.add('hidden'); } catch (e) {} };
+            window.verifyAdminPassword = function (e) {
+                if (e && e.preventDefault) e.preventDefault();
+                try {
+                    if (byId('adminPasswordInput').value.trim() === String(state.password || '1234')) {
+                        window.closeAdminLogin();
+                        populateAdminForm();
+                        window.switchAdminTab('1');
+                        byId('adminStudioModal').classList.remove('hidden');
+                    } else byId('adminLoginError').classList.remove('hidden');
+                } catch (err) {}
+                return false;
+            };
+            window.switchAdminTab = function (t) {
+                try {
+                    document.querySelectorAll('.admin-tab-panel').forEach(function (p) { p.classList.add('hidden'); });
+                    var panel = byId('adminTab' + t);
+                    if (panel) panel.classList.remove('hidden');
+                    document.querySelectorAll('.admin-tab-btn').forEach(function (b) {
+                        b.classList.remove('btn-3d-pink'); b.classList.add('btn-3d-soft');
+                    });
+                    var active = document.querySelector('.admin-tab-btn[data-tab="' + t + '"]');
+                    if (active) { active.classList.remove('btn-3d-soft'); active.classList.add('btn-3d-pink'); }
+                } catch (e) {}
+            };
+
+            function startMusicBoxSynth() {
+                try {
+                    var AC = window.AudioContext || window.webkitAudioContext;
+                    if (!audioCtx) audioCtx = new AC();
+                    if (audioCtx.state === 'suspended') audioCtx.resume();
+                    var notes = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880, 698.46], step = 0;
+                    var play = function () {
+                        if (!isPlaying) return;
+                        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+                        o.type = 'sine'; o.frequency.setValueAtTime(notes[step % notes.length], audioCtx.currentTime);
+                        g.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.6);
+                        o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.62); step++;
+                    };
+                    play(); melodyTimer = setInterval(play, 520);
+                } catch (e) {}
+            }
+
+            window.toggleMusic = function () {
+                try {
+                    if (isPlaying) {
+                        isPlaying = false;
+                        clearInterval(melodyTimer);
+                        melodyTimer = null;
+                        if (htmlAudio) { try { htmlAudio.pause(); } catch (e) {} }
+                        byId('musicPlayerCard').classList.remove('is-playing');
+                        byId('playIcon').textContent = '▶';
+                        byId('playText').textContent = 'Play';
+                        return;
+                    }
+                    isPlaying = true;
+                    byId('musicPlayerCard').classList.add('is-playing');
+                    byId('playIcon').textContent = '⏸';
+                    byId('playText').textContent = 'Pause';
+
+                    var audioSrc = (state.music && state.music.audioData)
+                        ? state.music.audioData
+                        : ((state.music && state.music.audioUrl && /^https?:\/\//i.test(state.music.audioUrl)) ? state.music.audioUrl : '');
+
+                    if (audioSrc) {
+                        try {
+                            if (!htmlAudio) htmlAudio = new Audio();
+                            if (htmlAudio.getAttribute('data-src') !== audioSrc) {
+                                htmlAudio.src = audioSrc;
+                                htmlAudio.setAttribute('data-src', audioSrc);
+                                htmlAudio.loop = true;
+                            }
+                            var p = htmlAudio.play();
+                            if (p && typeof p.catch === 'function') {
+                                p.catch(function () { startMusicBoxSynth(); });
+                            }
+                            return;
+                        } catch (e) {}
+                    }
+                    startMusicBoxSynth();
+                } catch (e) {}
+            };
+
+            window.clearMusicFile = async function () {
+                try {
+                    if (isPlaying) window.toggleMusic();
+                    if (htmlAudio) {
+                        htmlAudio.removeAttribute('src');
+                        htmlAudio.removeAttribute('data-src');
+                    }
+                    state.music.audioData = '';
+                    var f = byId('admMusicFile');
+                    if (f) f.value = '';
+                    await saveState();
+                    updateImgBadges();
+                    showToast('ล้างไฟล์เพลงแล้ว กลับไปใช้เสียงกล่องดนตรีเดิม');
+                } catch (e) {}
+            };
+
+            /* === Admin Form Builders === */
+            function updateImgBadges() {
+                try {
+                    [{ k: 'banner', e: 'ภาพเดิม' }, { k: 'avatar', e: 'ภาพเดิม' }, { k: 'frame', e: 'ไม่มีกรอบ' }, { k: 'ratingIcon', e: 'ภาพเดิม' }, { k: 'floating', e: 'สัญลักษณ์เดิม' }, { k: 'musicCover', e: 'ภาพเดิม' }].forEach(function (i) {
+                        var el = byId('statusImg_' + i.k); if (!el) return;
+                        if (state.images[i.k]) { el.textContent = '✓ มีรูปแล้ว'; el.className = 'status-badge ok'; }
+                        else { el.textContent = i.e; el.className = 'status-badge'; }
+                    });
+                    var mf = byId('musicFileStatus');
+                    if (mf) {
+                        if (state.music && (state.music.audioData || state.music.audioUrl)) {
+                            mf.textContent = '✓ มีไฟล์เพลงแล้ว';
+                            mf.className = 'status-badge ok';
+                        } else {
+                            mf.textContent = 'ใช้เสียงกล่องดนตรีเดิม';
+                            mf.className = 'status-badge';
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            window.resetImage = async function (key) {
+                try {
+                    state.images[key] = '';
+                    await saveState();
+                    renderUI();
+                    updateImgBadges();
+                    showToast('รีเซ็ตรูปภาพแล้ว');
+                } catch (e) {}
+            };
+
+            function renderAdminPayments() {
+                try {
+                    var list = byId('adminPaymentList'); if (!list) return;
+                    list.innerHTML = '';
+                    state.paymentChannels.forEach(function (ch) {
+                        var box = document.createElement('div');
+                        box.style.cssText = 'background:#FFF9FB;border:1px solid #FFE4EC;border-radius:12px;padding:10px;margin-bottom:8px;';
+                        box.innerHTML = '<div class="admin-grid-2" style="margin-bottom:6px;">' +
+                            '<select class="input-debossed-3d p-type"><option value="bank"' + (ch.type === 'bank' ? ' selected' : '') + '>ธนาคาร</option><option value="wallet"' + (ch.type === 'wallet' ? ' selected' : '') + '>ทรูมันนี่</option></select>' +
+                            '<input class="input-debossed-3d p-prov" value="' + (ch.provider || '') + '" placeholder="ชื่อธนาคาร / แอป"></div>' +
+                            '<div class="admin-grid-2" style="margin-bottom:6px;">' +
+                            '<input class="input-debossed-3d p-num" value="' + (ch.number || '') + '" placeholder="เลขบัญชี / เบอร์">' +
+                            '<input class="input-debossed-3d p-name" value="' + (ch.accountName || '') + '" placeholder="ชื่อบัญชี"></div>' +
+                            '<input class="input-debossed-3d p-note" value="' + (ch.slipNote || '') + '" placeholder="โน้ตสลิป (คัดลอกได้)" style="margin-bottom:6px;">' +
+                            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
+                            '<label class="btn-3d-soft">อัปโหลด QR<input type="file" accept="image/*" class="p-qr-file"></label>' +
+                            '<button type="button" class="btn-3d-soft p-del" style="color:#C53030;">ลบ</button></div>';
+                        box.querySelector('.p-type').onchange = function (e) { ch.type = e.target.value; };
+                        box.querySelector('.p-prov').oninput = function (e) { ch.provider = e.target.value; };
+                        box.querySelector('.p-num').oninput = function (e) { ch.number = e.target.value; };
+                        box.querySelector('.p-name').oninput = function (e) { ch.accountName = e.target.value; };
+                        box.querySelector('.p-note').oninput = function (e) { ch.slipNote = e.target.value; };
+                        box.querySelector('.p-qr-file').onchange = async function (e) {
+                            var f = e.target.files[0]; if (!f) return;
+                            ch.qrCode = await compressImageFile(f, 512, true);
+                            await saveState(); renderPayment(); showToast('อัปโหลด QR Code สำเร็จ ♡');
+                        };
+                        box.querySelector('.p-del').onclick = function () {
+                            if (state.paymentChannels.length <= 1) return showToast('ต้องมีอย่างน้อย 1 ช่องทาง');
+                            state.paymentChannels = state.paymentChannels.filter(function (x) { return x.id !== ch.id; });
+                            renderAdminPayments(); renderPayment();
+                        };
+                        list.appendChild(box);
+                    });
+                } catch (e) {}
+            }
+
+            window.addPaymentChannel = function () {
+                try {
+                    state.paymentChannels.push({ id: 'p_' + Date.now(), type: 'bank', provider: 'ธนาคารใหม่', number: '000-0-00000-0', accountName: state.storeName, slipNote: 'ค่าสินค้า draya', qrCode: '' });
+                    renderAdminPayments();
+                } catch (e) {}
+            };
+
+            function renderAdminContacts() {
+                try {
+                    var list = byId('adminContactList'); if (!list) return;
+                    list.innerHTML = '';
+                    state.contacts.forEach(function (c) {
+                        var box = document.createElement('div');
+                        box.style.cssText = 'background:#FFF9FB;border:1px solid #FFE4EC;border-radius:12px;padding:8px;margin-bottom:8px;';
+                        box.innerHTML = '<div class="admin-grid-2" style="margin-bottom:6px;"><input class="input-debossed-3d c-lbl" value="' + (c.label || '') + '" placeholder="เช่น LINE"><input class="input-debossed-3d c-val" value="' + (c.value || '') + '" placeholder="ไอดี"></div><div style="display:flex;gap:6px;"><input class="input-debossed-3d c-url" value="' + (c.url || '') + '" placeholder="https://..."><button type="button" class="btn-3d-soft c-del" style="color:#C53030;">ลบ</button></div>';
+                        box.querySelector('.c-lbl').oninput = function (e) { c.label = e.target.value; };
+                        box.querySelector('.c-val').oninput = function (e) { c.value = e.target.value; };
+                        box.querySelector('.c-url').oninput = function (e) { c.url = e.target.value; };
+                        box.querySelector('.c-del').onclick = function () { state.contacts = state.contacts.filter(function (x) { return x.id !== c.id; }); renderAdminContacts(); };
+                        list.appendChild(box);
+                    });
+                } catch (e) {}
+            }
+
+            window.addContactLink = function () {
+                try {
+                    state.contacts.push({ id: 'c_' + Date.now(), label: 'Facebook', value: 'draya', url: 'https://facebook.com/' });
+                    renderAdminContacts();
+                } catch (e) {}
+            };
+
+            function renderAdminReviews() {
+                try {
+                    var list = byId('adminReviewsList'); if (!list) return;
+                    list.innerHTML = '';
+                    (state.reviews || []).forEach(function (r) {
+                        var row = document.createElement('div');
+                        row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;background:#FFF9FB;padding:8px;border-radius:10px;border:1px solid #FFE4EC;margin-bottom:6px;';
+                        row.innerHTML = '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + (r.name || '') + ': ' + (r.comment || '') + '</span><button type="button" class="btn-3d-soft" style="color:#C53030;flex-shrink:0;">ลบ</button>';
+                        row.querySelector('button').onclick = async function () {
+                            state.reviews = state.reviews.filter(function (x) { return x.id !== r.id; });
+                            await saveState(); renderReviews(); renderAdminReviews(); showToast('ลบรีวิวแล้ว');
+                            if (state.firebaseUrl) window.pushToFirebase(false);
+                        };
+                        list.appendChild(row);
+                    });
+                } catch (e) {}
+            }
+
+            window.resetThemeColors = function () {
+                try {
+                    state.theme = Object.assign({}, DEFAULT_STATE.theme);
+                    Object.keys(DEFAULT_STATE.theme).forEach(function (k) {
+                        var pk = byId('admColorPicker_' + k), hx = byId('admColorHex_' + k);
+                        if (pk) pk.value = DEFAULT_STATE.theme[k];
+                        if (hx) hx.value = DEFAULT_STATE.theme[k];
+                    });
+                    renderUI();
+                    showToast('รีเซ็ตสีธีมกลับเป็นค่าเริ่มต้นแล้ว');
+                } catch (e) {}
+            };
+
+            function populateAdminForm() {
+                try {
+                    if (byId('admStoreName')) byId('admStoreName').value = state.storeName || '';
+                    if (byId('admStoreBio')) byId('admStoreBio').value = state.storeBio || '';
+                    if (byId('admNewPassword')) byId('admNewPassword').value = '';
+                    var th = Object.assign({}, DEFAULT_STATE.theme, state.theme || {});
+                    Object.keys(DEFAULT_STATE.theme).forEach(function (k) {
+                        var pk = byId('admColorPicker_' + k), hx = byId('admColorHex_' + k);
+                        if (pk) pk.value = /^#[0-9a-fA-F]{6}$/.test(th[k]) ? th[k] : DEFAULT_STATE.theme[k];
+                        if (hx) hx.value = th[k] || DEFAULT_STATE.theme[k];
+                    });
+                    var tx = Object.assign({}, DEFAULT_STATE.texts, state.texts || {});
+                    Object.keys(DEFAULT_STATE.texts).forEach(function (k) {
+                        var el = byId('admText_' + k);
+                        if (el) el.value = tx[k] !== undefined ? tx[k] : '';
+                    });
+                    if (byId('admBannerHeight')) { byId('admBannerHeight').value = state.sizes.bannerHeight || 150; byId('lblBannerHeight').textContent = state.sizes.bannerHeight || 150; }
+                    if (byId('admBannerFit')) byId('admBannerFit').value = state.sizes.bannerFit || 'cover';
+                    if (byId('admAvatarSize')) { byId('admAvatarSize').value = state.sizes.avatar || 84; byId('lblAvatarSize').textContent = state.sizes.avatar || 84; }
+                    if (byId('admFrameSize')) { byId('admFrameSize').value = state.sizes.frame || 110; byId('lblFrameSize').textContent = state.sizes.frame || 110; }
+                    if (byId('admFrameY')) { byId('admFrameY').value = state.sizes.frameY || 0; byId('lblFrameY').textContent = state.sizes.frameY || 0; }
+                    if (byId('admRatingSize')) { byId('admRatingSize').value = state.sizes.ratingIcon || 24; byId('lblRatingSize').textContent = state.sizes.ratingIcon || 24; }
+                    if (byId('admFloatEnabled')) byId('admFloatEnabled').checked = Boolean(state.floatEnabled);
+                    if (byId('admFloatSize')) { byId('admFloatSize').value = state.sizes.floatSize || 28; byId('lblFloatSize').textContent = state.sizes.floatSize || 28; }
+                    if (byId('admFloatCount')) { byId('admFloatCount').value = state.sizes.floatCount || 12; byId('lblFloatCount').textContent = state.sizes.floatCount || 12; }
+                    if (byId('admFloatSpeed')) { byId('admFloatSpeed').value = state.sizes.floatSpeed || 10; byId('lblFloatSpeed').textContent = state.sizes.floatSpeed || 10; }
+                    if (byId('admBannerUrl')) byId('admBannerUrl').value = String(state.images.banner || '').startsWith('http') ? state.images.banner : '';
+                    if (byId('admAvatarUrl')) byId('admAvatarUrl').value = String(state.images.avatar || '').startsWith('http') ? state.images.avatar : '';
+                    if (byId('admRatingIconUrl')) byId('admRatingIconUrl').value = String(state.images.ratingIcon || '').startsWith('http') ? state.images.ratingIcon : '';
+                    if (byId('admFloatUrl')) byId('admFloatUrl').value = String(state.images.floating || '').startsWith('http') ? state.images.floating : '';
+                    if (byId('admMusicCoverUrl')) byId('admMusicCoverUrl').value = String(state.images.musicCover || '').startsWith('http') ? state.images.musicCover : '';
+                    if (byId('admSongTitle')) byId('admSongTitle').value = state.music.title || '';
+                    if (byId('admSongArtist')) byId('admSongArtist').value = state.music.artist || '';
+                    var mu = byId('admMusicUrl'); if (mu) mu.value = state.music.audioUrl || '';
+                    if (byId('admFirebaseUrl')) byId('admFirebaseUrl').value = state.firebaseUrl || DEFAULT_FIREBASE_URL;
+                    renderAdminPayments();
+                    renderAdminContacts();
+                    renderAdminReviews();
+                    updateImgBadges();
+                } catch (e) {}
+            }
+
+            window.saveAdminSettings = async function () {
+                try {
+                    state.storeName = (byId('admStoreName').value || '').trim() || 'draya';
+                    state.storeBio = (byId('admStoreBio').value || '').trim();
+                    var np = (byId('admNewPassword').value || '').trim();
+                    if (np) state.password = np;
+                    if (!state.theme) state.theme = Object.assign({}, DEFAULT_STATE.theme);
+                    Object.keys(DEFAULT_STATE.theme).forEach(function (k) {
+                        var hx = byId('admColorHex_' + k);
+                        var val = hx ? hx.value.trim() : '';
+                        if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(val)) state.theme[k] = val;
+                    });
+                    if (!state.texts) state.texts = Object.assign({}, DEFAULT_STATE.texts);
+                    Object.keys(DEFAULT_STATE.texts).forEach(function (k) {
+                        var el = byId('admText_' + k);
+                        if (el) state.texts[k] = el.value;
+                    });
+                    state.sizes.bannerHeight = Number(byId('admBannerHeight').value) || 150;
+                    state.sizes.bannerFit = byId('admBannerFit').value || 'cover';
+                    state.sizes.avatar = Number(byId('admAvatarSize').value) || 84;
+                    state.sizes.frame = Number(byId('admFrameSize').value) || 110;
+                    state.sizes.frameY = Number(byId('admFrameY').value) || 0;
+                    state.sizes.ratingIcon = Number(byId('admRatingSize').value) || 24;
+                    state.floatEnabled = byId('admFloatEnabled').checked;
+                    state.sizes.floatSize = Number(byId('admFloatSize').value) || 28;
+                    state.sizes.floatCount = Number(byId('admFloatCount').value) || 12;
+                    state.sizes.floatSpeed = Number(byId('admFloatSpeed').value) || 10;
+                    var u;
+                    u = byId('admBannerUrl').value.trim(); if (isValidImgUrl(u)) state.images.banner = u;
+                    u = byId('admAvatarUrl').value.trim(); if (isValidImgUrl(u)) state.images.avatar = u;
+                    u = byId('admRatingIconUrl').value.trim(); if (isValidImgUrl(u)) state.images.ratingIcon = u;
+                    u = byId('admFloatUrl').value.trim(); if (isValidImgUrl(u)) state.images.floating = u;
+                    u = byId('admMusicCoverUrl').value.trim(); if (isValidImgUrl(u)) state.images.musicCover = u;
+                    state.music.title = byId('admSongTitle').value.trim() || 'Royal Carousel Music Box';
+                    state.music.artist = byId('admSongArtist').value.trim();
+                    var muInp = byId('admMusicUrl');
+                    if (muInp && muInp.value.trim()) {
+                        state.music.audioUrl = muInp.value.trim();
+                    }
+                    var fb = normalizeFirebaseUrl(byId('admFirebaseUrl').value);
+                    state.firebaseUrl = fb ? (fb + '/') : DEFAULT_FIREBASE_URL;
+                    await saveState();
+                    renderUI();
+                    showToast('บันทึกและนำไปใช้เรียบร้อยแล้ว ♡');
+                    window.closeAdminStudio();
+                    if (state.firebaseUrl) setTimeout(function () { window.pushToFirebase(false); }, 0);
+                } catch (e) { showToast('บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง'); }
+            };
+
+            window.exportJson = function () {
+                try {
+                    var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+                    var url = URL.createObjectURL(blob), a = document.createElement('a');
+                    a.href = url; a.download = 'draya-backup.json'; a.click(); URL.revokeObjectURL(url);
+                } catch (e) {}
+            };
+
+            window.resetAllDefaults = async function () {
+                try {
+                    state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+                    await saveState();
+                    renderUI();
+                    populateAdminForm();
+                    showToast('รีเซ็ตค่าเริ่มต้นทั้งหมดแล้ว');
+                } catch (e) {}
+            };
+
+            /* === Startup (Instant First Paint) === */
+            document.addEventListener('DOMContentLoaded', function () {
+                try {
+                    var raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) state = mergeState(JSON.parse(raw));
+                } catch (e) {}
+
+                renderUI();
+
+                // Non-blocking background IndexedDB load (1.5s safety timeout) + silent Firebase pull
+                setTimeout(async function () {
+                    try {
+                        var idb = await Promise.race([
+                            idbGet(),
+                            new Promise(function (resolve) { setTimeout(function () { resolve(null); }, 1500); })
+                        ]);
+                        if (idb && typeof idb === 'object') {
+                            var localTs = Number(state.updatedAt || 0);
+                            var idbTs = Number(idb.updatedAt || 0);
+                            if (idbTs >= localTs || !localTs) {
+                                state = mergeState(idb);
+                                renderUI();
+                                updateImgBadges();
+                            }
+                        }
+                    } catch (e) {}
+                    if (state.firebaseUrl) {
+                        window.pullFromFirebase(false, false);
+                    }
+                }, 0);
+
+                // Slider live labels
+                [['admBannerHeight','lblBannerHeight'],['admAvatarSize','lblAvatarSize'],['admFrameSize','lblFrameSize'],['admFrameY','lblFrameY'],['admRatingSize','lblRatingSize'],['admFloatSize','lblFloatSize'],['admFloatCount','lblFloatCount'],['admFloatSpeed','lblFloatSpeed']].forEach(function (pair) {
+                    var el = byId(pair[0]);
+                    if (el) el.addEventListener('input', function (e) { byId(pair[1]).textContent = e.target.value; });
+                });
+
+                // Sync color picker <-> Hex text input bidirectionally
+                Object.keys(DEFAULT_STATE.theme).forEach(function (k) {
+                    var pk = byId('admColorPicker_' + k), hx = byId('admColorHex_' + k);
+                    if (pk && hx) {
+                        pk.addEventListener('input', function () {
+                            hx.value = pk.value;
+                            if (!state.theme) state.theme = Object.assign({}, DEFAULT_STATE.theme);
+                            state.theme[k] = pk.value;
+                            renderUI();
+                        });
+                        hx.addEventListener('input', function () {
+                            var v = hx.value.trim();
+                            if (/^#[0-9a-fA-F]{6}$/.test(v)) {
+                                pk.value = v;
+                                if (!state.theme) state.theme = Object.assign({}, DEFAULT_STATE.theme);
+                                state.theme[k] = v;
+                                renderUI();
+                            } else if (/^#[0-9a-fA-F]{3}$/.test(v)) {
+                                var exp = '#' + v[1] + v[1] + v[2] + v[2] + v[3] + v[3];
+                                pk.value = exp;
+                                if (!state.theme) state.theme = Object.assign({}, DEFAULT_STATE.theme);
+                                state.theme[k] = exp;
+                                renderUI();
+                            }
+                        });
+                    }
+                });
+
+                // Image uploads (immediate compress + save)
+                document.querySelectorAll('.adm-file-input').forEach(function (inp) {
+                    var key = inp.getAttribute('data-imgkey');
+                    if (!key) return;
+                    inp.addEventListener('change', async function (e) {
+                        try {
+                            var file = e.target.files[0]; if (!file) return;
+                            var keepPng = (key === 'frame' || key === 'ratingIcon' || key === 'floating');
+                            var maxDim = (key === 'banner' || key === 'musicCover') ? 1200 : 512;
+                            var dataUrl = await compressImageFile(file, maxDim, keepPng);
+                            if (dataUrl) {
+                                state.images[key] = dataUrl;
+                                await saveState();
+                                renderUI();
+                                updateImgBadges();
+                                showToast('อัปโหลดและบันทึกรูปเรียบร้อยแล้ว ♡');
+                            }
+                        } catch (err) { showToast('อัปโหลดรูปไม่สำเร็จ'); }
+                    });
+                });
+
+                // Audio/Music file upload
+                var musicFileInp = byId('admMusicFile');
+                if (musicFileInp) {
+                    musicFileInp.addEventListener('change', function (e) {
+                        try {
+                            var file = e.target.files[0];
+                            if (!file) return;
+                            if (file.size > 10 * 1024 * 1024) {
+                                showToast('ไฟล์เพลงใหญ่เกิน ~10MB อาจทำให้เครื่องหน่วงได้นะคะ');
+                            }
+                            var reader = new FileReader();
+                            reader.onerror = function () { showToast('อ่านไฟล์เพลงไม่สำเร็จ'); };
+                            reader.onload = async function (ev) {
+                                try {
+                                    if (isPlaying) window.toggleMusic();
+                                    state.music.audioData = ev.target.result;
+                                    await saveState();
+                                    updateImgBadges();
+                                    showToast('อัปโหลดและบันทึกไฟล์เพลงเรียบร้อยแล้ว ♡');
+                                } catch (err) { showToast('บันทึกไฟล์เพลงไม่สำเร็จ'); }
+                            };
+                            reader.readAsDataURL(file);
+                        } catch (err) { showToast('อัปโหลดไฟล์เพลงไม่สำเร็จ'); }
+                    });
+                }
+
+                // Import JSON
+                var imp = byId('importJsonInput');
+                if (imp) imp.addEventListener('change', function (e) {
+                    var f = e.target.files[0]; if (!f) return;
+                    var r = new FileReader();
+                    r.onload = async function (ev) {
+                        try { state = mergeState(JSON.parse(ev.target.result)); await saveState(); renderUI(); populateAdminForm(); showToast('นำเข้าข้อมูลสำเร็จ ♡'); }
+                        catch (err) { showToast('ไฟล์ JSON ไม่ถูกต้อง'); }
+                    };
+                    r.readAsText(f);
+                });
+
+                // Review form submit (immediate non-blocking UI update)
+                var rf = byId('reviewForm');
+                if (rf) rf.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    try {
+                        var name = byId('reviewerNameInput').value.trim();
+                        var comment = byId('reviewCommentInput').value.trim();
+                        var rating = Number(byId('reviewRatingValue').value) || 5;
+                        if (!name || !comment) return;
+                        state.reviews.unshift({ id: Date.now(), name: name, date: new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' }), rating: rating, comment: comment });
+                        renderReviews();
+                        rf.reset();
+                        byId('reviewRatingValue').value = '5';
+                        byId('selectedRatingText').textContent = '5 / 5';
+                        renderRatingSelector(5);
+                        showToast('ส่งรีวิวเรียบร้อยแล้ว ขอบคุณค่ะ ♡');
+                        setTimeout(function () {
+                            saveState().catch(function () {});
+                            if (state.firebaseUrl) window.pushToFirebase(false);
+                        }, 0);
+                    } catch (err) { showToast('เกิดข้อผิดพลาด ลองใหม่อีกครั้ง'); }
+                });
+
+                // Close lightbox on backdrop click
+                var lb = byId('lightboxModal');
+                if (lb) lb.addEventListener('click', function (e) { if (e.target.id === 'lightboxModal') window.closeLightbox(); });
+            });
+        })();
+    </script>
+</body>
+</html>
